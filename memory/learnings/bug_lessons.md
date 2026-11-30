@@ -653,3 +653,51 @@
 - `Image` de Android aplica un fundido de 300 ms a todo lo que no sea recurso compilado en la APK (en desarrollo y
   con OTA las imágenes son http/file://). En animaciones que deben empatar con la pantalla nativa: `fadeDuration={0}`
   y retener la pantalla nativa (`SplashScreen.preventAutoHideAsync`) hasta el `onLoad`, con tiempo máximo de respaldo.
+
+## Rechazo de SAP tomado como «sin respuesta» (2026-11-27)
+- Una consulta a Service Layer que responde 4xx (p. ej. 400/201 «Property 'U_joli_pandoraID' is invalid») no es
+  falta de respuesta: reintentarla no la arregla. Debe quedar como error visible con el mensaje de SAP y no sumar
+  para la pausa automática. Solo 0, 408, 429 y 5xx se reintentan.
+- Un campo de usuario (UDF) puede aparecer en `UserFieldsMD` y aun así Service Layer rechazarlo en las consultas:
+  Service Layer no lo carga hasta reiniciar el servicio completo. Probar con un `GET` filtrando por el campo.
+- Registrar el mensaje de error de SAP (corto), no solo el código: el código 201 solo no dice qué rechazó.
+
+## Constante redefinida más abajo en el mismo módulo (Python)
+- **Síntoma:** una regla de edición dejaba editar pedidos ya aprobados o en error de SAP.
+- **Causa:** el módulo definía `ESTADOS_PENDIENTES` dos veces con contenidos distintos; la segunda, al final del
+  archivo, pisaba a la primera en tiempo de importación y las funciones de arriba usaban la lista larga.
+- **Regla:** cada constante de módulo se define una sola vez y con nombre que diga para qué es (`ESTADOS_EN_APROBACION`,
+  `ESTADOS_EN_CURSO`). Al revisar, `grep -n "^NOMBRE ="` debe dar una sola línea.
+
+## Dos KeyboardAvoidingView activos: botones que suben y se mueven solos (APK, 2026-11-28)
+- **Síntoma:** en el pedido, al volver del paso 5 al 4 (o al abrir el teclado) los botones del pie fijo subían de
+  más y se reacomodaban tarde.
+- **Causa:** la pantalla de inicio ya tenía una `ZonaTeclado` (KeyboardAvoidingView de react-native-keyboard-controller)
+  y el panel de venta, una capa absoluta dentro de una vista que esa zona acorta, tenía otra marcada `capa`. Las dos
+  sumaban espacio y cada una lo recalculaba con su propia medida (`automaticOffset`, asíncrona) al cambiar el paso.
+  Venía de cuando el panel pasó de Modal a capa en la pantalla y se dejó la marca `capa`.
+- **Regla:** una sola zona de teclado activa por ventana. Las capas absolutas dentro de la pantalla no se marcan
+  `capa`: las acorta la zona de afuera. Solo un `Modal` (ventana aparte) lleva su propia zona activa.
+
+## Animación de entrada cortada por un cambio de diseño del contenedor (Reanimated, Android)
+- Síntoma: al pasar de un paso a otro, el contenido y los botones del pie quedan corridos y a media opacidad (se ven inhabilitados) y los toques no les caen; se destraba al ir a otro paso.
+- Causa: el paso nuevo entra con `entering` (FadeInRight) mientras el panel de afuera muestra u oculta su encabezado en el mismo cambio (Catálogo → paso siguiente); la animación se corta y la vista queda en sus valores intermedios.
+- Regla: no animar la entrada de un paso cuando en el mismo cambio se mueve el diseño de afuera (`TransicionPaso pasosQuietos`), y dejar los botones del pie fuera de la vista animada. Un solo camino para cambiar de paso (puntos, flechas y botones), y si espera el teclado, solo vale el último destino tocado.
+
+## Cola con «otra vuelta»: quien encola debe esperar la vuelta siguiente, no la que ya corre
+- Síntoma: con buena red la APK decía «conexión lenta» al guardar (deshacer inicio) y el punto del encabezado quedaba «Fuera de línea» con todo subido.
+- Causa: `correrCarril` devolvía la vuelta en curso cuando el carril estaba ocupado; la operación nueva salía en la vuelta siguiente y el plazo de confirmación (3 s) leía «pendiente». Además, volver «en línea» desde la cola no pasaba por el camino que confirma la sesión, y un «internet no alcanzable» momentáneo de Android marcaba sin conexión.
+- Regla: al pedir una vuelta con el carril ocupado, devolver `enCurso.then(() => enCurso)` (la siguiente). Toda respuesta 2xx con el token restaura el estado «en línea» del encabezado. Marcar sin red solo si el sistema lo confirma dos veces. Al anular una entidad, quitar de la cola sus operaciones pendientes que ya no aplican.
+
+## Copia sin conexión con una petición por cliente (N+1 entre la APK y el servidor, 2026-11-29)
+- Síntoma: la copia del día hacía una petición HTTP por sede para precios, cartera (dos por sede) y fecha de entrega, más una escritura SQLite por respuesta, y el servidor repetía las mismas consultas en cada una.
+- Regla: las descargas masivas van por un endpoint de lote (`POST .../precios-lote`, `cartera-lote`, `fecha-entrega-lote`, máx. 100 sedes) que carga todo con un número fijo de consultas (`__in`, `Window` para «últimos N por cliente») y devuelve sedes ajenas en `omitidos`. La APK arma con esa respuesta las mismas copias por cliente y con las mismas claves (los lectores no cambian) y guarda cada tanda en una transacción (`guardarCaches`); para leer muchas claves, `leerCaches` (IN). Si el endpoint de lote responde 404 (la OTA llegó antes que el servidor), se vuelve a pedir sede por sede.
+
+## MapLibre GL JS en Vite: el worker no se empaqueta solo (2026-11-29)
+- Síntoma posible: el mapa del panel queda en blanco en el compilado (en desarrollo funciona) porque MapLibre ≥ 5 busca `maplibre-gl-worker.mjs` junto a su propio módulo (`new URL('./…', import.meta.url)`) y Vite no copia ese archivo.
+- Regla: importar el worker con `?url` y fijarlo antes de crear el mapa (`setWorkerUrl((await import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')).default)`). Cargar `maplibre-gl` y su CSS con `import()` para dejar el ~1 MB fuera del paquete inicial. En la CSP: `worker-src 'self' blob:` y el dominio de las teselas en `connect-src` (estilos, teselas, sprites y fuentes van por `fetch`) e `img-src`. Ver `frontend-admin/src/components/ui/mapa/MapaPandora.tsx`.
+
+## Pruebas que no ven la caché ni el minuto del reloj (2026-11-29)
+- Síntoma: 104 fallas «DID NOT RAISE HTTPException» en la prueba de secciones del panel y 429 que no llegaban en las pruebas de límites (solo en la corrida completa).
+- Causa: `secciones_del_rol` guarda las secciones del rol en caché 60 s y la prueba cambiaba los permisos sin olvidarla; los contadores de límites van por minuto de reloj y una prueba lenta que cruza el cambio de minuto vuelve a cero.
+- Regla: toda caché nueva sobre datos que las pruebas modifican necesita su invalidación también en la prueba (`olvidar_secciones_del_rol` tras tocar `permisos_rutas`). Las pruebas de límites fijan el reloj del limitador (fixture `ventana_fija`). En pruebas, `PASSWORD_HASHERS` con MD5 (PBKDF2 hacía la corrida de ~27 min).
