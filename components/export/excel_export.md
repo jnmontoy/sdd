@@ -12,7 +12,7 @@ La utilidad `exportToExcel` y el botón `ExportExcelButton` permiten descargar l
 - **Sin dependencias:** genera **XML Spreadsheet 2003 (`.xls`)** en el navegador, con encabezado con estilo (colores de los tokens `--excel-encabezado-texto / -fondo / -borde`, Calibri 11, alto 24 en el encabezado y 19 en los datos) y columnas centradas a elección. No hace falta el backend para tener estilos.
 - **Seguridad:** neutraliza fórmulas (valores que empiezan por `= + - @ tab retorno` llevan apóstrofo) y escapa XML.
 - Nombre `{Modulo}_AAAAMMDD_HHMMSS.xls`, hoja con el nombre del módulo. Fechas `AAAA-MM-DD HH:MM` o «Nunca».
-- Exporta **todas las filas filtradas** (todas las páginas) con columnas propias de exportación, independientes de las visibles.
+- Exporta **todas las filas filtradas** (todas las páginas) con **las columnas visibles** de la tabla (mismo `label` y `getValue`). Solo se agregan columnas fuera de la pantalla si son un conjunto explícito, justificado en un comentario del exportador (p. ej. el código para corregir en SAP). Nunca datos ocultos sensibles: cédula de persona natural, coordenadas, saldo, cupo ni precios mínimos (auditoría H-WEB-009: el selector de columnas debe controlar lo que sale en el archivo).
 - Botón con texto «Exportar» (`btn btn--secondary`, `FileSpreadsheet` en color de éxito) en la barra, fuera de la caja compacta; avisos «Sin datos para exportar», «Archivo Excel generado» («Se exportaron N …») y «No fue posible generar el archivo Excel».
 - SheetJS (`.xlsx`) del resto de este documento queda como alternativa cuando se necesiten varias hojas o fórmulas.
 

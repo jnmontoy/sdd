@@ -701,3 +701,29 @@
 - Síntoma: 104 fallas «DID NOT RAISE HTTPException» en la prueba de secciones del panel y 429 que no llegaban en las pruebas de límites (solo en la corrida completa).
 - Causa: `secciones_del_rol` guarda las secciones del rol en caché 60 s y la prueba cambiaba los permisos sin olvidarla; los contadores de límites van por minuto de reloj y una prueba lenta que cruza el cambio de minuto vuelve a cero.
 - Regla: toda caché nueva sobre datos que las pruebas modifican necesita su invalidación también en la prueba (`olvidar_secciones_del_rol` tras tocar `permisos_rutas`). Las pruebas de límites fijan el reloj del limitador (fixture `ventana_fija`). En pruebas, `PASSWORD_HASHERS` con MD5 (PBKDF2 hacía la corrida de ~27 min).
+
+## Pesos enteros de la APK contra saldos con centavos (2026-11-30)
+- Síntoma: «A la factura 840248 le quedan $2.397.325 por pagar; no le puedes aplicar $2.397.325» y «El total de la cotización es $120.488 y el recaudo es de $120.488: deben ser iguales». El mensaje muestra cifras iguales porque `f"{v:,.0f}"` redondea.
+- Causa 1 (facturas): la APK cobra en pesos enteros (`Math.round`) y el saldo de SAP trae centavos (2.397.324,62); el servidor comparaba exacto.
+- Causa 2 (cotización de la visita): el total sale de `calcularTotales` del celular, que no redondeaba como `precios.py` (precio final, subtotal e impuesto de cada línea a centavos). Con muchas unidades la diferencia llegaba a 5 pesos; en una simulación de 5.000 cotizaciones, 2.245 se rechazaban. El arreglo del 25-nov (redondear los dos lados) no lo cubría.
+- Regla: todo cálculo de dinero que el servidor recalcula debe tener en el celular los mismos redondeos y en el mismo orden (`aCentavos` en `totalesVenta.ts`); al cambiar `precios.py`, cambiar también `totalesVenta.ts`.
+- Regla en el servidor: tolerar menos de un peso de diferencia (`abs(a - b) < 1`). Si el valor va a SAP aplicado a una factura, aplicar el saldo exacto (no pasarlo: SAP y `facturas_del_abono` lo rechazan) y dejar el valor del recaudo igual a la suma aplicada. Ver `validar_saldos` en `backend/api/ventas/cartera_consulta.py`.
+
+## Rechazo en segundo plano archivado tras un aviso pasajero: el documento «desaparece» (H-APP-009, 2026-11-30)
+- Síntoma: recaudos guardados sin señal no aparecían en Mis documentos, ni en «Sin enviar», ni en Configuración; la visita volvía a «en curso» tras finalizarla.
+- Causa: el servidor rechazó el recaudo (400 de saldo con centavos). La cola lo dejó en `conflicto` y, al terminar la vuelta, `marcarConflictosVistos` lo pasó a `conflicto_visto` justo después de un toast. Las listas solo leían `pendiente`/`enviando`. En cascada, la visita se cerró sin causa porque «había venta sin enviar», y el servidor rechazó ese cierre.
+- Regla: un documento nuevo (recaudo, pedido, cotización, gestión) rechazado sin pantalla esperando queda en un estado propio (`rechazada_sin_revisar`) visible con su motivo hasta que la persona lo revise; un toast nunca cuenta como «visto». Todo estado nuevo de la cola debe aparecer en el conteo de Configuración y en las listas de la pantalla, y una condición derivada de la cola (por ejemplo, «tiene venta sin enviar») debe dejar de cumplirse cuando el servidor rechaza.
+
+## Pydantic guarda `true` como 1 en un campo numérico (H-WEB-012, 2026-11-30)
+- Síntoma: `PUT .../parametros-politica/pedido_minimo` con `{"valor_decimal": true}` respondió 200 y dejó el pedido mínimo en $1.
+- Causa: en Python `bool` es subclase de `int`, y Pydantic v2 en modo flexible convierte `True` en `1.0` para un campo `float`. Las validaciones de rango (`ge=0`) lo dejan pasar.
+- Regla: los campos numéricos que deciden reglas de negocio llevan `Field(..., strict=True)` (rechaza booleanos y textos; sigue aceptando enteros y decimales). Los textos que se muestran en el panel rechazan `<` y `>` en el servidor, no solo en la pantalla.
+
+## Mensajes 422 en inglés o con «Value error,» (H-WEB-001 a 006, 014 y 015, 2026-11-30)
+- Síntoma: un campo más largo que su columna respondía 500 (`value too long for type character varying`); con `Field(max_length=…)` responde 422, pero en inglés («String should have at most 30 characters»), y un `ValueError` propio llega al panel como «Value error, …».
+- Regla: validar en el esquema antes de la base, con `field_validator(..., mode="before")` que lance `pydantic_core.PydanticCustomError(tipo, mensaje)`: el `msg` llega tal cual y el panel lo muestra (`extractBackendDetail`). Dejar también `max_length` en el `Field` para el OpenAPI. Los topes salen de las columnas del modelo y el panel usa los mismos (ver `backend/api/schemas/validacion_usuario.py` y `usuariosConfig.ts`). El mensaje de `PydanticCustomError` es una plantilla: no debe llevar llaves.
+
+## Texto blanco sobre el lavanda del modo noche (H-DIS-003, 2026-11-30)
+- Síntoma: botones con fondo de acento y texto blanco quedaban en 3,1:1 en modo noche; grises `slate500` sobre tarjeta oscura en 3,9:1 y `slate400` sobre blanco en 2,6:1.
+- Causa: el acento del modo noche es lavanda claro (#9B87D9) para leerse como texto sobre fondo oscuro; ningún tono único sirve a la vez como texto sobre negro y como fondo de texto blanco.
+- Regla: el texto sobre un relleno de acento nunca se fija en blanco. En la APK se usa `textoSobre(fondo)` (blanco o `noche970` según WCAG) o el token `onAccent`; en el panel, `--text-on-primary` sobre `--brand-primary`. Los grises de dato vacío o campo bloqueado salen de `textMuted`/`textoApagado(isDark)` (APK) y `--text-tertiary` (panel), ambos ≥ 4,5:1. Calcular el contraste de cada par token/fondo en los dos modos antes de crear un token nuevo.

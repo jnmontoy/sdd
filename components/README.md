@@ -11,7 +11,7 @@ Con **SDD** (*Spec-Driven Development*: desarrollo guiado por especificaciones) 
 
 ---
 
-## Índice de componentes (60 especificaciones)
+## Índice de componentes (61 especificaciones)
 
 | Componente | Archivo | Uso principal | Variantes / capacidades | Origen |
 | :--- | :--- | :--- | :--- | :--- |
@@ -79,6 +79,7 @@ Con **SDD** (*Spec-Driven Development*: desarrollo guiado por especificaciones) 
 | **Tablero de uso** | [`dashboard/tablero_de_uso.md`](./dashboard/tablero_de_uso.md) | Consumo de una funcionalidad (asistente, integración) | Barra de una fila, indicadores, gráfico por día con eje y tooltip, rankings con barra proporcional, casi todo clicable | fichas, app tic (modelo: bi) |
 | **Tutorial dividido** | [`tutorial/split_tutorial_walkthrough.md`](./tutorial/split_tutorial_walkthrough.md) | Guías paso a paso | Parámetros a la izquierda, pasos con capturas a la derecha | bi (DataHub) |
 | **Catálogo de endpoints** | [`services/endpoints_registry.md`](./services/endpoints_registry.md) | Rutas de servicio centralizadas | `endpoints.ts` en frontend y `endpoints_registry.json` en backend | — |
+| **Glosario de términos** | [`glosario.md`](./glosario.md) | Un solo nombre por concepto en textos visibles | Roles, números de documento, cliente y sede, ajustes comerciales, cartera, unidad de negocio, mayúscula de oración | pandora |
 
 Además: [`mockup_template.html`](./mockup_template.html) es una plantilla HTML autocontenida (sin compilación) para maquetar pantallas con los mismos tokens y patrones.
 
