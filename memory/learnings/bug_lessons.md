@@ -727,3 +727,8 @@
 - Síntoma: botones con fondo de acento y texto blanco quedaban en 3,1:1 en modo noche; grises `slate500` sobre tarjeta oscura en 3,9:1 y `slate400` sobre blanco en 2,6:1.
 - Causa: el acento del modo noche es lavanda claro (#9B87D9) para leerse como texto sobre fondo oscuro; ningún tono único sirve a la vez como texto sobre negro y como fondo de texto blanco.
 - Regla: el texto sobre un relleno de acento nunca se fija en blanco. En la APK se usa `textoSobre(fondo)` (blanco o `noche970` según WCAG) o el token `onAccent`; en el panel, `--text-on-primary` sobre `--brand-primary`. Los grises de dato vacío o campo bloqueado salen de `textMuted`/`textoApagado(isDark)` (APK) y `--text-tertiary` (panel), ambos ≥ 4,5:1. Calcular el contraste de cada par token/fondo en los dos modos antes de crear un token nuevo.
+
+## Indicador de impuesto ignorado en SAP B1 por Service Layer (PAN-0000004, 2026-12-01)
+- Síntoma: Pandora mandó la línea de bonificación con `"VatGroup": "IVABON"` y SAP la guardó con IVAG19, el impuesto del artículo. Se atribuyó a una regla de SAP y no lo era.
+- Causa: en la compañía JOLI, SAP toma el indicador de impuesto de la línea del campo `TaxCode`. Sin `TaxCode`, pone el del artículo aunque `VatGroup` traiga otro.
+- Regla: para forzar un impuesto en una línea (IVABON, IVAMU) se manda `TaxCode`, no `VatGroup`. Antes de atribuirle a SAP un valor «cambiado», se compara con un documento del mismo tipo que ya entra bien (EasyNet), solo con lectura. Después de crear el documento, se lee de vuelta el campo que importa y se deja un aviso si no quedó como se mandó (`verificar_obsequio` en `backend/api/sap_ordenes.py`).
