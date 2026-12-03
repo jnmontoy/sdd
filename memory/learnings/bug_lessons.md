@@ -732,3 +732,8 @@
 - Síntoma: Pandora mandó la línea de bonificación con `"VatGroup": "IVABON"` y SAP la guardó con IVAG19, el impuesto del artículo. Se atribuyó a una regla de SAP y no lo era.
 - Causa: en la compañía JOLI, SAP toma el indicador de impuesto de la línea del campo `TaxCode`. Sin `TaxCode`, pone el del artículo aunque `VatGroup` traiga otro.
 - Regla: para forzar un impuesto en una línea (IVABON, IVAMU) se manda `TaxCode`, no `VatGroup`. Antes de atribuirle a SAP un valor «cambiado», se compara con un documento del mismo tipo que ya entra bien (EasyNet), solo con lectura. Después de crear el documento, se lee de vuelta el campo que importa y se deja un aviso si no quedó como se mandó (`verificar_obsequio` en `backend/api/sap_ordenes.py`).
+
+## Renovar la sesión en silencio anula el cierre por inactividad del servidor (2026-12-02)
+- Síntoma: la APK nunca cerraba la sesión tras 60 minutos sin uso.
+- Causa: desde la 1.32.1 la app renueva en silencio (llave del celular, huella o clave en memoria) el 401 con que el servidor cierra la sesión inactiva. El comentario decía que el celular bloqueaba por su cuenta, pero no había ningún contador local.
+- Regla: si el cliente renueva la sesión sin preguntar, el cierre por inactividad lo tiene que llevar el cliente: guarda la hora del último toque, revísala antes de cada consulta y al volver a primer plano (antes de contar el regreso como uso) y bloquea aunque no haya señal.
