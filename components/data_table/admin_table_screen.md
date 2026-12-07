@@ -27,9 +27,7 @@ Cómo se arma una **pantalla de listado del panel administrativo** (usuarios, cl
           ? <UsersTabla {...} />                              {/* §4 */}
           : filtrados.length ? <UsersCards {...} /> : <UsuariosVacio {...} />}
     </div>
-    <footer className="joli-table-footer" aria-label="Paginación de usuarios">
-      <Pagination ... pageSizeOptions={[10, 20, 50, 100]} itemLabel="Colaboradores" />   {/* §3 */}
-    </footer>
+    <PieTabla ariaLabel="Paginación de usuarios" ... pageSizeOptions={[10, 20, 50, 100]} itemLabel="Usuarios" />   {/* §3 */}
   </section>
   {/* Fuera de la tarjeta: drawers y modales */}
   <UserFormDrawer ... /> <ConfirmModal ... /> {puedeDefinirRoles && <RolePermissionsDrawer ... />}
@@ -169,7 +167,10 @@ Cada filtro de la cabecera (en Usuarios: Rol y Estado) es un ítem de [`expandab
 | Ubicación | Uso | Contenido |
 | :--- | :--- | :--- |
 | **Arriba** (barra, derecha) | `buttonsOnly` | `«` `‹` números `›` `»` |
-| **Pie** (`footer.joli-table-footer`) | completa | «Mostrar [10/20/50/100]» · «Mostrando X a Y de Z {itemLabel}» · botones |
+| **Pie** (`PieTabla` → `footer.joli-table-footer`) | completa | «Mostrar [10/20/50/100]» · «Mostrando X a Y de Z {itemLabel}» · botones |
+
+- **Toda** pantalla de tabla del panel DEBE llevar las dos, también las tablas de drawers y modales. El pie se arma con `PieTabla` (no con el `footer` escrito a mano) y va justo después de `div.joli-table-wrapper`.
+- Las dos usan el mismo estado de página y tamaño. `pageSizeOptions`, `onPageSizeChange` e `itemLabel` van solo en el pie.
 
 - Tamaño por defecto 10; al cambiarlo se vuelve a página 1; la página se limita al total cuando el filtro reduce resultados.
 - Ventana de **3 números** alrededor de la página actual, sin elipsis. En ≤768 px se ocultan los números y la etiqueta «Mostrar».
@@ -408,6 +409,6 @@ Las 6 pantallas de tabla del panel (Usuarios, Clientes, Historial de rutas, Prog
 | `EncabezadoColumna` | `<th className="resizable-th">` (§4.2–4.5) | `scope="col"`, `aria-sort`, ordenar con un botón, filtro Excel con `aria-haspopup`/`aria-expanded`/`aria-controls`, separador de ancho `role="separator"` con teclado |
 | `useAnchosColumnas(clave, porDefecto)` | estado de anchos de cada pantalla (§4.5) | mínimo 70 px, guardar al soltar con `try/catch`, doble clic y Enter restablecen, flechas ajustan |
 
-Fuera de `tabla/`, también compartidos: `Pagination` (§3), `ChecklistPopover` (§4.4), `ColumnVisibilityDropdown` (§2.4), `RightDrawer` + `useFocoAtrapado` (§9) y `ConfirmModal`.
+Fuera de `tabla/`, también compartidos: `Pagination` y `PieTabla` (§3), `ChecklistPopover` (§4.4), `ColumnVisibilityDropdown` (§2.4), `RightDrawer` + `useFocoAtrapado` (§9) y `ConfirmModal`.
 
 Se quedan propios de cada pantalla los controles que no son 1 a 1 con un componente: el filtro de **Fecha** del planeador de rutas (selector de fecha + flechas + insignia calculada) y los filtros rápidos por KPI (Clientes, Versiones).

@@ -9,7 +9,9 @@ El componente `Pagination` navega conjuntos grandes de datos paginados en el bac
 
 > Patrón completo de la pantalla: [`admin_table_screen.md`](../data_table/admin_table_screen.md). Lo de esta sección manda sobre el resto del documento cuando se contradicen; lo marcado **«Deuda en la referencia»** es lo que el código aún no cumple y NO se copia.
 
-- **Dos instancias:** arriba en la barra con `buttonsOnly` (`nav.joli-toolbar-pagination.pagination--buttons-only`: `«` `‹` números `›` `»`) y **al pie** de la tarjeta la versión completa: «Mostrar [select]» + «Mostrando X a Y de Z {itemLabel}» + botones. Esto reemplaza la regla de «solo arriba».
+- **Dos instancias, siempre:** arriba en la barra con `buttonsOnly` (`nav.joli-toolbar-pagination.pagination--buttons-only`: `«` `‹` números `›` `»`) y **al pie** de la tarjeta la versión completa con el componente `PieTabla` (`components/ui/PieTabla.tsx`: `footer.joli-table-footer` + `Pagination`): «Mostrar [select]» + «Mostrando X a Y de Z {itemLabel}» + botones. Esto reemplaza la regla de «solo arriba».
+- **Las dos comparten el estado** (página, tamaño, total), así que siempre muestran la misma página. El selector de tamaño y la etiqueta (`itemLabel`, `pageSizeOptions`) van **solo en el pie**; la barra no recibe `onPageSizeChange` ni `itemLabel`.
+- **El pie va pegado a la tabla:** justo después de `div.joli-table-wrapper` y antes de drawers o modales que vivan dentro de la tarjeta.
 - **Props adicionales:** `itemLabel` (por defecto «registros»), `showSizeSelector`, `showSummary`, `buttonsOnly`, `pageSizeOptions` (`[10, 20, 50, 100]`), `disabled`.
 - **Ventana de 3 números** alrededor de la página actual, sin elipsis. Íconos de 14 px; botones de 30 × 30 con `bg-input`; el activo con `--brand-solid`, texto blanco y sombra. `aria-current="page"`; `nav aria-label="Navegación de registros"`; botones con `aria-label` («Ir a la primera página»…) y `title`.
 - Tamaño por defecto 10, **no se guarda**; al cambiarlo se vuelve a página 1; la página se limita al total.
@@ -20,11 +22,11 @@ El componente `Pagination` navega conjuntos grandes de datos paginados en el bac
 
 ### 1. Requisitos, ubicación y accesibilidad
 
-#### Regla de ubicación: paginador arriba de la tabla
+#### Regla de ubicación: paginador arriba y abajo de la tabla
 
-- **Regla:** el paginador DEBERÍA ubicarse **arriba de la tabla**, integrado en la barra de herramientas superior de [`DataTable`](../data_table/data_table.md) (`.joli-datatable-toolbar`), y no como bloque suelto al pie.
-- **Por qué:** el usuario controla página, tamaño de lote y búsqueda sin desplazarse al final; la tabla ocupa el resto de la altura con scroll interno.
-- **Excepciones:** tablas embebidas muy cortas (p. ej. dentro de un drawer) o una decisión registrada (ADR).
+- **Regla:** toda tabla paginada del panel DEBE tener **dos paginadores**: el de **solo botones arriba**, en la barra de herramientas, y el **completo al pie** con `PieTabla` (ver §0). Aplica también a las tablas dentro de drawers y modales (p. ej. clientes del usuario, vendedores SAP, clientes sin ATC).
+- **Por qué:** arriba se cambia de página sin bajar al final; abajo, al terminar de leer la página, se sigue a la siguiente y se ve el resumen «Mostrando X a Y de Z» sin volver a subir.
+- **Excepciones:** solo con una decisión registrada (ADR).
 
 1. **Contenido de la barra superior:** a la izquierda, buscador y filtros activos; a la derecha, visibilidad de columnas, exportar, resumen `Mostrando {inicio} a {fin} de {total}`, selector de filas por página y botonera (`<<`, `<`, números, `>`, `>>`).
 2. **Paginación en servidor:** el backend pagina con `page` y `page_size` (o `limit`/`offset`); el frontend nunca descarga el conjunto completo.

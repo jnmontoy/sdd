@@ -145,3 +145,15 @@ export const TruncatedTooltip: React.FC<TruncatedTooltipProps> = ({ text, classN
 ```
 
 En tablas con `overflow: hidden` en celdas, la burbuja puede recortarse; en ese caso la celda DEBERÍA usar `overflow: visible` o la tabla mostrar el texto completo en el drawer de detalle.
+
+---
+
+### 4. Variante de contexto (`InfoTooltip`, Pandora 2026-12-03)
+
+Cuando la fila no debe cargar un texto de apoyo (p. ej. la descripción de un parámetro), ese texto va en una burbuja
+sobre el dato principal en vez de una columna o un subtexto: `src/components/ui/InfoTooltip.tsx` (`texto`, `children`).
+
+- Se abre al pasar el mouse o al enfocar con el teclado; `Escape` y salir la cierran. No intercepta el clic de la fila.
+- Siempre muestra el texto (no mide recorte) y usa la misma burbuja de §3 con `position: fixed` calculada desde el
+  disparador, para que el `overflow` de la tabla no la recorte.
+- En pantallas táctiles no hay mouse: el mismo texto debe estar también en el drawer de detalle.
