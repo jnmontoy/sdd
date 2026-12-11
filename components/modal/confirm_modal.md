@@ -13,7 +13,7 @@
 
 Props adicionales de carga, para operaciones largas:
 - `loadingText` (por defecto «Procesando...»): texto del botón mientras `isLoading`.
-- `loadingProgress` (0–100): llena el botón de confirmar como una barra de progreso. Ej.: «Actualizar usuarios» desde Vibra, `type="primary"`, botón «Actualizar», `loadingText` «Actualizando… N %».
+- `loadingProgress` (0–100): llena el botón de confirmar como una barra de progreso. Ej.: «Actualizar usuarios» desde el sistema de personal, `type="primary"`, botón «Actualizar», `loadingText` «Actualizando… N %».
 - `zIndex` (por defecto 100005), para abrirlo encima de un drawer.
 - `confirmDisabled`: deshabilita el botón de confirmar cuando no hay nada que hacer (p. ej. «Subir 0 reglas» en la carga masiva de Reglas del rutero).
 - `accionPie`: un botón extra en el pie, a la derecha de Confirmar (Confirmar queda al centro), con la clase `joli-btn-modal-secondary` (p. ej. «Informe de errores» en la carga masiva). Úsalo solo para una acción secundaria que no cierra el modal.
