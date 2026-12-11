@@ -19,9 +19,13 @@
        VARIABLES Y TEMAS OFICIALES JOLIFOODS SDD (FUENTE: variables.css)
        Control Central de Textos, Superficies y Tematización Día/Noche
        ========================================================================== */
+    /* --------------------------------------------------------------------------
+       1. TOKENS GLOBALES Y TIPOGRAFÍA COMPARTIDA
+       -------------------------------------------------------------------------- */
     :root {
       /* --- Familia Tipográfica y Escala de Texto --- */
       --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-family-heading: 'Arvo', Georgia, 'Times New Roman', serif; /* Títulos (marca Joli). Paquete @fontsource/arvo */
       --font-family-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
       --font-size-root: 16px;
       
@@ -67,149 +71,393 @@
       --z-modal: 10000;
       --z-toast: 10010;
 
-      /* --- Colores de Marca y Estados (Inmutables) --- */
-      --brand-primary: #10b981;
-      --brand-primary-hover: #059669;
-      --brand-primary-light: #34d399;
-      --brand-glow: rgba(16, 185, 129, 0.35);
+      /* --- Paleta base con nombre: todos los colores salen de aquí; temas y componentes usan estos nombres.
+             Marca Joli tomada de Pandora (frontend-admin/src/variables.css), referencia oficial (ADR 0004). --- */
+      --blanco: #ffffff;
+      --negro: #000000;
+      /* Joli (logo y sitio web) */
+      --joli-morado: #463577;            /* Principal */
+      --joli-morado-oscuro: #381c55;
+      --joli-morado-profundo: #302056;
+      --joli-morado-texto: #302056;
+      --joli-morado-noche: #16162a;
+      --joli-indigo-noche: #232138;
+      --joli-morado-medio: #6d55a3;
+      --joli-morado-claro: #9b87d9;
+      --joli-lavanda: #9b87d9;
+      --joli-lavanda-claro: #b3a2e6;
+      --joli-lavanda-fuerte: #c7b9f0;
+      --joli-lavanda-200: #d8cbef;
+      --joli-lavanda-100: #ebe4f7;
+      --joli-lavanda-50: #f7f4fc;
+      --joli-niebla: #f3effc;
+      --joli-amarillo: #e9c20c;          /* Acento */
+      --joli-amarillo-brillo: #fec700;
+      --joli-amarillo-claro: #ffac00;
+      --joli-naranja: #d4652c;           /* Secundario */
+      --joli-azul: #67b6d9;              /* Secundario */
+      /* Grises (slate) */
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-450: #8391a7;
+      --slate-500: #64748b;
+      --slate-550: #5f6e84;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --slate-950: #020617;
+      /* Fondos noche (neutro profundo con matiz morado) */
+      --noche-viewport: #0b0b14;
+      --noche-card: #12121e;
+      --noche-input: #171726;
+      --noche-elevated: #1a1a2b;
+      --dia-viewport: #f4f6fa;
+      /* Estados */
+      --red-100: #fee2e2;
+      --red-200: #fecdd3;
+      --red-300: #fca5a5;
+      --red-500: #ef4444;
+      --red-700: #b91c1c;
+      --red-800: #991b1b;
+      --rose-500: #f43f5e;
+      --amber-500: #ffac00;
+      --amber-700: #b45309;
+      --emerald-500: #10b981;
+      --emerald-700: #047857;
+      --sky-500: #0ea5e9;
+      --blue-500: #3b82f6;
+      --blue-700: #1d4ed8;
+      /* Categorías (iconos de KPI, series de gráficas) */
+      --cyan-500: #06b6d4;
+      --indigo-500: #6366f1;
+      --violet-500: #8b5cf6;
+      /* Terceros que no cambian con el tema */
+      --excel-verde: #107c41;
+      --excel-verde-oscuro: #0e6835;
 
-      --status-success: #10b981;
-      --status-error: #f43f5e;
-      --status-warning: #f59e0b;
-      --status-info: #0ea5e9;
+      /* --- Marca: rellenos sólidos (texto blanco encima) y acento amarillo para la acción principal --- */
+      --brand-solid: var(--joli-morado);
+      --brand-solid-hover: var(--joli-morado-oscuro);
+      --brand-gradient: linear-gradient(135deg, var(--joli-morado) 0%, var(--joli-morado-oscuro) 100%);
+      --brand-accent: var(--joli-amarillo-brillo);
+      --brand-accent-hover: var(--joli-amarillo-claro);
+      --text-on-solid: var(--blanco);              /* Sobre --brand-solid, --status-error sólido o Excel */
+      --text-on-accent: var(--joli-morado-noche);  /* Sobre --brand-accent (amarillo) */
 
-      --status-success-bg: rgba(16, 185, 129, 0.15);
-      --status-error-bg: rgba(244, 63, 94, 0.15);
-      --status-warning-bg: rgba(245, 158, 11, 0.15);
-      --status-info-bg: rgba(14, 165, 233, 0.15);
+      --status-success: var(--emerald-500);
+      --status-error: var(--rose-500);
+      --status-warning: var(--joli-amarillo);
+      --status-info: var(--sky-500);
+      --status-error-solid: var(--red-700);       /* Relleno de error con texto blanco: 6,5:1 (el rosa da 3,7:1) */
 
-      /* --- Acentos auxiliares (solo para halos de iconos y filtros) --- */
-      --accent-blue: #3b82f6;
-      --accent-indigo: #6366f1;
+      --status-success-bg: color-mix(in srgb, var(--emerald-500) 15%, transparent);
+      --status-error-bg: color-mix(in srgb, var(--rose-500) 15%, transparent);
+      --status-warning-bg: color-mix(in srgb, var(--joli-amarillo) 15%, transparent);
+      --status-info-bg: color-mix(in srgb, var(--sky-500) 15%, transparent);
+
+      /* --- Escala de espaciado --- */
+      --space-1: 0.25rem;  /* 4px */
+      --space-2: 0.5rem;   /* 8px */
+      --space-3: 0.75rem;  /* 12px */
+      --space-4: 1rem;     /* 16px */
+      --space-5: 1.25rem;  /* 20px */
+      --space-6: 1.5rem;   /* 24px */
+      --space-8: 2rem;     /* 32px */
+
+      /* --- Acentos categóricos (iconos de KPI, series de gráficas, categorías) ---
+         Uso: color de icono/serie. Para fondos translúcidos use
+         color-mix(in srgb, var(--accent-*) 12%, transparent). Primero los secundarios de la marca. */
+      --accent-blue: var(--joli-azul);
+      --accent-orange: var(--joli-naranja);
+      --accent-yellow: var(--joli-amarillo);
+      --accent-cyan: var(--cyan-500);
+      --accent-indigo: var(--indigo-500);
+      --accent-violet: var(--violet-500);
+      --accent-excel: var(--excel-verde);    /* Botón "Exportar a Excel" (color reconocible de la herramienta) */
+      --accent-excel-hover: var(--excel-verde-oscuro);
+
+      /* --- Superficies que NO cambian con el tema ---
+         Papel de documentos (PDF, firma) y capas sobre video/cámara o visores. */
+      --surface-paper: var(--blanco);
+      --ink-signature: var(--slate-900);      /* Trazo de firma: debe verse sobre papel blanco impreso */
+      --overlay-scrim: color-mix(in srgb, var(--slate-900) 72%, transparent);    /* Fondo de modales y cortinas sobre video */
+      --overlay-surface: color-mix(in srgb, var(--slate-900) 85%, transparent);  /* Píldoras/controles flotantes sobre video o PDF */
+      --overlay-border: color-mix(in srgb, var(--blanco) 12%, transparent);
+      --overlay-control-hover: color-mix(in srgb, var(--blanco) 20%, transparent);
+      --text-on-overlay: var(--slate-50);
+
+      /* --- Series de gráficas (colores de datos): marca, luego secundarios Joli --- */
+      --chart-primary: var(--brand-primary);
+      --chart-secondary: var(--joli-azul);
+      --chart-warning: var(--status-warning);
+      --chart-danger: var(--status-error);
+      --chart-accent: var(--joli-naranja);
+      --chart-purple: var(--joli-morado-medio);
     }
 
     /* --------------------------------------------------------------------------
-       TEMA MODO NOCHE (DARK MODE - POR DEFECTO)
+       2. TEMA MODO NOCHE (DARK MODE - POR DEFECTO)
+       Soporte simultáneo para :root, [data-theme='dark'] y [data-bs-theme='dark']
        -------------------------------------------------------------------------- */
     :root,
     [data-theme='dark'],
     [data-bs-theme='dark'] {
       color-scheme: dark;
 
+      /* Marca para texto, íconos, bordes y rellenos (en noche, lavanda Joli: se lee sobre fondo oscuro) */
+      --brand-primary: var(--joli-lavanda);
+      --brand-primary-hover: var(--joli-lavanda-claro);
+      --brand-primary-light: var(--joli-lavanda-claro);
+      --brand-primary-strong: var(--joli-lavanda-fuerte);
+      --brand-primary-rgb: 155, 135, 217;
+      --brand-tint: rgba(var(--brand-primary-rgb), 0.10);
+      --brand-tint-strong: rgba(var(--brand-primary-rgb), 0.18);
+      --brand-glow: color-mix(in srgb, var(--joli-morado) 35%, transparent);
+
       /* Superficies y Fondos */
-      --bg-viewport: #0f121d;
-      --bg-card: #151928;
-      --bg-elevated: #1e2438;
-      --bg-active: #29304a;
-      --bg-hover: rgba(255, 255, 255, 0.06);
-      --bg-input: #1a2032;
-      --bg-input-focus: #151928;
-      --bg-btn-secondary: rgba(30, 36, 56, 0.85);
-      --bg-btn-secondary-hover: rgba(41, 48, 74, 0.95);
+      --bg-viewport: var(--noche-viewport);
+      --bg-card: var(--noche-card);
+      --bg-elevated: var(--noche-elevated);
+      --bg-active: var(--joli-indigo-noche);
+      --bg-hover: color-mix(in srgb, var(--blanco) 4.5%, transparent);
+      --bg-input: var(--noche-input);
+      --bg-input-focus: var(--noche-card);
+      --bg-btn-secondary: color-mix(in srgb, var(--noche-elevated) 85%, transparent);
+      --bg-btn-secondary-hover: color-mix(in srgb, var(--joli-indigo-noche) 95%, transparent);
 
       /* Jerarquía de Texto */
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --text-tertiary: #64748b;
-      --text-on-brand: #ffffff;
+      --text-primary: var(--slate-50);
+      --text-secondary: var(--slate-300);
+      --text-muted: var(--slate-400);
+      --text-tertiary: var(--slate-450);
+      --text-on-brand: var(--joli-morado-noche);   /* Texto sobre --brand-primary (lavanda): el blanco no llega a 4,5:1 */
+      --text-on-primary: var(--text-on-brand);
 
       /* Bordes y Separadores */
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --border-card-accent: rgba(16, 185, 129, 0.35);
+      --border-subtle: color-mix(in srgb, var(--blanco) 7%, transparent);
+      --border-strong: color-mix(in srgb, var(--blanco) 14%, transparent);
+      --border-card-accent: rgba(var(--brand-primary-rgb), 0.35);
       --border-focus: var(--brand-primary);
       --border-error: var(--status-error);
 
       /* Sombras y Glassmorphism */
       --glass-blur: blur(20px);
-      --glass-bg: rgba(21, 25, 40, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.09);
-      --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 20px -5px var(--brand-glow);
-      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
-      --shadow-popover: 0 14px 35px rgba(0, 0, 0, 0.55);
-      --shadow-modal: 0 25px 60px rgba(0, 0, 0, 0.75);
-      --shadow-input-focus: 0 0 0 3px rgba(16, 185, 129, 0.25);
-      --shadow-error-focus: 0 0 0 3px rgba(244, 63, 94, 0.25);
+      --glass-bg: color-mix(in srgb, var(--noche-card) 88%, transparent);
+      --glass-border: color-mix(in srgb, var(--blanco) 9%, transparent);
+      --glass-shadow: 0 25px 50px -12px color-mix(in srgb, var(--negro) 75%, transparent), 0 0 20px -5px var(--brand-glow);
+      --shadow-card: 0 4px 20px color-mix(in srgb, var(--negro) 35%, transparent);
+      --shadow-popover: 0 14px 35px color-mix(in srgb, var(--negro) 55%, transparent);
+      --shadow-modal: 0 25px 60px color-mix(in srgb, var(--negro) 75%, transparent);
+      --shadow-input-focus: 0 0 0 3px rgba(var(--brand-primary-rgb), 0.3);
+      --shadow-error-focus: 0 0 0 3px color-mix(in srgb, var(--rose-500) 25%, transparent);
 
-      /* Halos de Fondo */
-      --orb-color-primary: rgba(16, 185, 129, 0.22);
-      --orb-color-secondary: rgba(5, 150, 105, 0.18);
+      /* Halos de Fondo: morado y amarillo Joli */
+      --orb-color-primary: color-mix(in srgb, var(--joli-morado-claro) 22%, transparent);
+      --orb-color-secondary: color-mix(in srgb, var(--joli-amarillo) 10%, transparent);
 
       /* Alertas */
-      --alert-error-bg: rgba(244, 63, 94, 0.12);
-      --alert-error-border: rgba(244, 63, 94, 0.3);
-      --alert-error-text: #fecdd3;
+      --alert-error-bg: color-mix(in srgb, var(--rose-500) 12%, transparent);
+      --alert-error-border: color-mix(in srgb, var(--rose-500) 30%, transparent);
+      --alert-error-text: var(--red-200);
 
-      /* Aliases Canónicos de Compatibilidad */
+      /* Gráficas: rejilla, ejes y tooltip */
+      --chart-grid: color-mix(in srgb, var(--slate-700) 50%, transparent);
+      --chart-text: var(--slate-400);
+      --chart-tooltip-bg: color-mix(in srgb, var(--noche-elevated) 95%, transparent);
+      --chart-tooltip-border: color-mix(in srgb, var(--blanco) 10%, transparent);
+      --chart-tooltip-text: var(--slate-50);
+      --chart-tooltip-label: var(--slate-400);
+
+      /* --- Aliases Canónicos de Compatibilidad --- */
       --background: var(--bg-viewport);
       --surface: var(--bg-viewport);
       --surface-card: var(--bg-card);
       --surface-elevated: var(--bg-elevated);
       --surface-active: var(--bg-active);
       --border-color: var(--border-subtle);
+
+      /* Controles de formulario e inputs */
+      --input-height: 38px;
+      --input-bg: var(--bg-card);
+      --input-border: color-mix(in srgb, var(--blanco) 38%, transparent);   /* 3,6:1 sobre la tarjeta (WCAG 1.4.11) */
+      --input-border-hover: rgba(var(--brand-primary-rgb), 0.55);
+      --input-focus-border: var(--brand-primary);
+      --input-focus-ring: rgba(var(--brand-primary-rgb), 0.3);
+      --input-text: var(--text-primary);
+      --input-placeholder: var(--text-muted);
+      --label-color: var(--text-secondary);
     }
 
     /* --------------------------------------------------------------------------
-       TEMA MODO DÍA (LIGHT MODE)
+       3. TEMA MODO DÍA (LIGHT MODE)
+       Soporte simultáneo para [data-theme='light'] y [data-bs-theme='light']
        -------------------------------------------------------------------------- */
     [data-theme='light'],
     [data-bs-theme='light'] {
       color-scheme: light;
 
+      /* Marca en modo día: morado Joli sobre fondo claro */
+      --brand-primary: var(--joli-morado);
+      --brand-primary-hover: var(--joli-morado-oscuro);
+      --brand-primary-light: var(--joli-indigo-noche);
+      --brand-primary-strong: var(--joli-morado-profundo);
+      --brand-primary-rgb: 70, 53, 119;
+      --brand-tint: rgba(var(--brand-primary-rgb), 0.09);
+      --brand-tint-strong: rgba(var(--brand-primary-rgb), 0.16);
+      --brand-glow: rgba(var(--brand-primary-rgb), 0.24);
+
       /* Superficies y Fondos */
-      --bg-viewport: #f4f6fa;
-      --bg-card: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-active: #e2e8f0;
-      --bg-hover: rgba(0, 0, 0, 0.04);
-      --bg-input: #ffffff;
-      --bg-input-focus: #ffffff;
-      --bg-btn-secondary: #ffffff;
-      --bg-btn-secondary-hover: #f1f5f9;
+      --bg-viewport: var(--dia-viewport);
+      --bg-card: var(--blanco);
+      --bg-elevated: var(--slate-50);
+      --bg-active: var(--slate-200);
+      --bg-hover: color-mix(in srgb, var(--negro) 4%, transparent);
+      --bg-input: var(--blanco);
+      --bg-input-focus: var(--blanco);
+      --bg-btn-secondary: var(--blanco);
+      --bg-btn-secondary-hover: var(--slate-100);
 
       /* Jerarquía de Texto */
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --text-tertiary: #94a3b8;
-      --text-on-brand: #ffffff;
+      --text-primary: var(--slate-900);
+      --text-secondary: var(--slate-700);
+      --text-muted: var(--slate-550);      /* 4,8:1 sobre el fondo de página (slate-500 daba 4,4:1) */
+      --text-tertiary: var(--slate-550);
+      --text-on-brand: var(--blanco);              /* Sobre --brand-primary (morado) */
+      --text-on-primary: var(--text-on-brand);
 
       /* Bordes y Separadores */
-      --border-subtle: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --border-card-accent: rgba(16, 185, 129, 0.5);
+      --border-subtle: var(--slate-200);
+      --border-strong: var(--slate-300);
+      --border-card-accent: rgba(var(--brand-primary-rgb), 0.45);
       --border-focus: var(--brand-primary);
       --border-error: var(--status-error);
 
       /* Sombras y Glassmorphism */
       --glass-blur: blur(16px);
-      --glass-bg: rgba(255, 255, 255, 0.94);
-      --glass-border: rgba(0, 0, 0, 0.08);
-      --glass-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08), 0 0 15px -3px rgba(16, 185, 129, 0.15);
-      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05);
-      --shadow-popover: 0 12px 30px rgba(0, 0, 0, 0.12);
-      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.2);
-      --shadow-input-focus: 0 0 0 3px rgba(16, 185, 129, 0.25);
-      --shadow-error-focus: 0 0 0 3px rgba(244, 63, 94, 0.18);
+      --glass-bg: color-mix(in srgb, var(--blanco) 94%, transparent);
+      --glass-border: color-mix(in srgb, var(--negro) 8%, transparent);
+      --glass-shadow: 0 20px 40px -15px color-mix(in srgb, var(--negro) 8%, transparent), 0 0 15px -3px rgba(var(--brand-primary-rgb), 0.15);
+      --shadow-card: 0 2px 10px color-mix(in srgb, var(--negro) 5%, transparent);
+      --shadow-popover: 0 12px 30px color-mix(in srgb, var(--negro) 12%, transparent);
+      --shadow-modal: 0 20px 50px color-mix(in srgb, var(--negro) 20%, transparent);
+      --shadow-input-focus: 0 0 0 3px rgba(var(--brand-primary-rgb), 0.3);
+      --shadow-error-focus: 0 0 0 3px color-mix(in srgb, var(--rose-500) 18%, transparent);
 
       /* Halos de Fondo */
-      --orb-color-primary: rgba(16, 185, 129, 0.1);
-      --orb-color-secondary: rgba(5, 150, 105, 0.06);
+      --orb-color-primary: color-mix(in srgb, var(--joli-morado-medio) 10%, transparent);
+      --orb-color-secondary: color-mix(in srgb, var(--joli-amarillo) 8%, transparent);
 
       /* Alertas */
-      --alert-error-bg: rgba(254, 226, 226, 0.7);
-      --alert-error-border: #fca5a5;
-      --alert-error-text: #991b1b;
+      --alert-error-bg: color-mix(in srgb, var(--red-100) 70%, transparent);
+      --alert-error-border: var(--red-300);
+      --alert-error-text: var(--red-800);
 
-      /* Aliases Canónicos de Compatibilidad */
+      /* Gráficas: rejilla, ejes y tooltip */
+      --chart-grid: color-mix(in srgb, var(--slate-300) 80%, transparent);
+      --chart-text: var(--slate-500);
+      --chart-tooltip-bg: color-mix(in srgb, var(--slate-900) 92%, transparent);
+      --chart-tooltip-border: color-mix(in srgb, var(--blanco) 15%, transparent);
+      --chart-tooltip-text: var(--slate-50);
+      --chart-tooltip-label: var(--slate-300);
+
+      /* --- Aliases Canónicos de Compatibilidad --- */
       --background: var(--bg-viewport);
       --surface: var(--bg-viewport);
       --surface-card: var(--bg-card);
       --surface-elevated: var(--bg-elevated);
       --surface-active: var(--bg-active);
       --border-color: var(--border-subtle);
+
+      /* Controles de formulario e inputs */
+      --input-height: 38px;
+      --input-bg: var(--blanco);
+      --input-border: var(--slate-450);   /* 3,2:1 sobre blanco (WCAG 1.4.11) */
+      --input-border-hover: var(--slate-500);
+      --input-focus-border: var(--brand-primary);
+      --input-focus-ring: rgba(var(--brand-primary-rgb), 0.22);
+      --input-text: var(--slate-900);
+      --input-placeholder: var(--slate-500);
+      --label-color: var(--slate-600);
     }
+
+    /* --------------------------------------------------------------------------
+       3b. ALIAS DE COMPATIBILIDAD (OBSOLETOS)
+       Nombres heredados que aparecen en especificaciones y proyectos anteriores.
+       Se resuelven contra los tokens canónicos para que nada quede sin color.
+       El código nuevo NO DEBERÍA usarlos: use el token canónico de la derecha.
+       Se declaran sobre cada contenedor con tema para que se recalculen si el
+       atributo data-theme se aplica en un elemento distinto de <html>.
+       -------------------------------------------------------------------------- */
+    :root,
+    [data-theme],
+    [data-bs-theme] {
+      /* Marca y estados */
+      --primary: var(--brand-primary);
+      --color-primary: var(--brand-primary);
+      --color-primary-light: var(--brand-primary-light);
+      --color-primary-dark: var(--brand-primary-hover);
+      --accent-color: var(--brand-primary);
+      --color-danger: var(--status-error);
+      --color-warning: var(--status-warning);
+      --error: var(--status-error);
+
+      /* Texto */
+      --color-text-primary: var(--text-primary);
+      --color-text-main: var(--text-primary);
+      --color-text-secondary: var(--text-secondary);
+      --color-text-muted: var(--text-muted);
+
+      /* Superficies */
+      --bg-base: var(--bg-viewport);
+      --color-bg-base: var(--bg-viewport);
+      --color-bg-body: var(--bg-viewport);
+      --color-bg-surface-dim: var(--bg-viewport);
+      --bg-surface: var(--bg-card);
+      --color-bg-card: var(--bg-card);
+      --color-bg-surface: var(--bg-card);
+      --color-bg-surface-elevated: var(--bg-elevated);
+      --bg-secondary: var(--bg-elevated);
+      --bg-muted: var(--bg-elevated);
+      --bg-tertiary: var(--bg-active);
+      --color-bg-card-hover: var(--bg-hover);
+      --color-bg-input: var(--bg-input);
+
+      /* Bordes y foco */
+      --color-border: var(--border-subtle);
+      --color-border-subtle: var(--border-subtle);
+      --border-default: var(--border-subtle);
+      --color-border-hover: var(--border-strong);
+      --focus-ring: var(--shadow-input-focus);
+
+      /* Tipografía */
+      --weight-regular: var(--font-weight-regular);
+      --weight-medium: var(--font-weight-medium);
+      --weight-semibold: var(--font-weight-semibold);
+      --weight-bold: var(--font-weight-bold);
+      --weight-extrabold: var(--font-weight-extrabold);
+      --text-xs: var(--font-size-xs);
+      --text-sm: var(--font-size-sm);
+      --text-base: var(--font-size-base);
+      --text-lg: var(--font-size-lg);
+      --text-xl: var(--font-size-xl);
+      --text-2xl: var(--font-size-2xl);
+
+      /* Sombras, radios, tiempos y layout */
+      --shadow-sm: var(--shadow-card);
+      --shadow-md: var(--shadow-popover);
+      --shadow-xl: var(--shadow-modal);
+      --radius-pill: var(--radius-full);
+      --border-radius-sm: var(--radius-sm);
+      --border-radius-md: var(--radius-md);
+      --border-radius-lg: var(--radius-lg);
+      --transition-normal: var(--transition-base);
+      --topheader-height: var(--topbar-height);
+    }
+
 
     * { box-sizing: border-box; }
     body {
@@ -611,7 +859,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 20px color-mix(in srgb, var(--negro) 20%, transparent);
     }
 
     .table-header-toolbar {
@@ -766,7 +1014,7 @@
       background: var(--surface-card);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 30px color-mix(in srgb, var(--negro) 45%, transparent);
       z-index: 1050;
       padding: 0.65rem;
       font-size: 0.75rem;
@@ -923,7 +1171,7 @@
       background-color: var(--surface-card);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 25px color-mix(in srgb, var(--negro) 40%, transparent);
       z-index: 1050;
       overflow: hidden;
     }
@@ -1035,7 +1283,7 @@
        RIGHT DRAWER (PANEL LATERAL DERECHO) — Regla de Oro Jolifoods
        ========================================================================== */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      position: fixed; inset: 0; background: color-mix(in srgb, var(--negro) 65%, transparent);
       backdrop-filter: blur(4px); z-index: 1200; opacity: 0; pointer-events: none;
       transition: opacity 250ms ease;
     }
@@ -1047,7 +1295,7 @@
       display: flex; flex-direction: column;
       transform: translateX(100%);
       transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.5);
+      box-shadow: -10px 0 35px color-mix(in srgb, var(--negro) 50%, transparent);
     }
     .joli-drawer-container.is-open { transform: translateX(0); }
     .drawer-header {
@@ -1088,7 +1336,7 @@
        CONFIRMMODAL CANÓNICO JOLIFOODS
        ========================================================================== */
     .joli-modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      position: fixed; inset: 0; background: color-mix(in srgb, var(--negro) 72%, transparent);
       backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
       z-index: 100005; padding: 1rem;
     }
@@ -1096,7 +1344,7 @@
     .joli-confirm-modal-container {
       position: relative; width: 100%; max-width: 440px; background: var(--surface-card);
       border: 1px solid var(--border-color); border-radius: var(--radius-lg);
-      padding: 1.75rem 1.5rem 1.5rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      padding: 1.75rem 1.5rem 1.5rem; box-shadow: 0 20px 50px color-mix(in srgb, var(--negro) 55%, transparent);
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .joli-modal-close-icon {
@@ -1117,8 +1365,8 @@
       border-radius: var(--radius-md); font-size: 0.82rem; cursor: pointer;
     }
     .joli-btn-modal-primary.danger {
-      flex: 1; padding: 0.55rem 1rem; background: var(--status-error); border: none;
-      color: var(--text-on-brand); border-radius: var(--radius-md); font-size: 0.82rem; cursor: pointer; font-weight: 600;
+      flex: 1; padding: 0.55rem 1rem; background: var(--status-error-solid); border: none;
+      color: var(--text-on-solid); border-radius: var(--radius-md); font-size: 0.82rem; cursor: pointer; font-weight: 600;
     }
 
     /* ==========================================================================
@@ -1166,8 +1414,8 @@
       height: 18px;
       min-width: 18px;
       border-radius: 50%;
-      background: var(--status-error);
-      color: var(--text-on-brand);
+      background: var(--status-error-solid);
+      color: var(--text-on-solid);
       font-size: 10px;
       font-weight: 800;
       display: grid;
@@ -1194,7 +1442,7 @@
       background: var(--surface-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 16px 40px color-mix(in srgb, var(--negro) 50%, transparent);
       backdrop-filter: blur(16px);
       z-index: 1050;
       display: none;
@@ -1215,7 +1463,7 @@
     .notif-header {
       padding: 12px 16px 10px;
       border-bottom: 1px solid var(--border-color);
-      background: rgba(0, 0, 0, 0.15);
+      background: color-mix(in srgb, var(--negro) 15%, transparent);
     }
 
     .notif-title-row {
@@ -1245,7 +1493,7 @@
     .notif-toggle-tabs {
       display: flex;
       align-items: center;
-      background: rgba(0, 0, 0, 0.25);
+      background: color-mix(in srgb, var(--negro) 25%, transparent);
       border: 1px solid var(--border-color);
       border-radius: 9px;
       padding: 3px;
@@ -1277,13 +1525,13 @@
     .notif-tab-btn.active {
       background: var(--surface-active);
       color: var(--text-primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--negro) 20%, transparent);
     }
 
     .notif-tab-badge {
       font-size: 9px;
-      background: var(--status-error);
-      color: var(--text-on-brand);
+      background: var(--status-error-solid);
+      color: var(--text-on-solid);
       padding: 1px 5px;
       border-radius: 8px;
       font-weight: 800;
@@ -1428,7 +1676,7 @@
 
     .notif-footer {
       padding: 8px 14px;
-      background: rgba(0, 0, 0, 0.15);
+      background: color-mix(in srgb, var(--negro) 15%, transparent);
       border-top: 1px solid var(--border-color);
       display: flex;
       align-items: center;
@@ -1522,7 +1770,7 @@
       background: var(--surface-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 36px color-mix(in srgb, var(--negro) 45%, transparent);
       backdrop-filter: blur(16px);
       z-index: 1050;
       overflow: hidden;
@@ -1540,7 +1788,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.15);
+      background: color-mix(in srgb, var(--negro) 15%, transparent);
     }
 
     .dropdown-avatar-lg {

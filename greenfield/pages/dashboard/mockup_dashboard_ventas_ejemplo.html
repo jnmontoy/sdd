@@ -14,42 +14,454 @@
   <style>
     /* Mock autocontenido: replica los tokens de .sdd/components/variables.css en este único bloque de tokens.
        Fuera de :root y [data-theme="light"] solo se usan var(--...). */
+    /* --------------------------------------------------------------------------
+       1. TOKENS GLOBALES Y TIPOGRAFÍA COMPARTIDA
+       -------------------------------------------------------------------------- */
     :root {
-      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --color-border-hover: #64748B;
-      --color-on-primary: #FFFFFF;
-      --color-export: #107C41;
-      --color-export-hover: #0E6835;
-      --status-success: #10B981;
-      --status-info: #3B82F6;
-      --status-warning: #F59E0B;
-      --status-error: #F43F5E;
-      --status-success-bg: rgba(16, 185, 129, 0.15);
-      --status-info-bg: rgba(59, 130, 246, 0.15);
-      --status-warning-bg: rgba(245, 158, 11, 0.15);
-      --status-error-bg: rgba(244, 63, 94, 0.15);
-      --color-primary: #10b981;
-      --color-primary-hover: #059669;
-      --color-bg-body: #0B1120;
-      --color-bg-card: #1E293B;
-      --color-border: #334155;
-      --color-text-primary: #F8FAFC;
-      --color-text-secondary: #94A3B8;
-      --color-text-muted: #64748B;
-      --radius-sm: 6px;
-      --radius-md: 8px;
-      --radius-lg: 12px;
-      --radius-xl: 14px;
+      /* --- Familia Tipográfica y Escala de Texto --- */
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-family-heading: 'Arvo', Georgia, 'Times New Roman', serif; /* Títulos (marca Joli). Paquete @fontsource/arvo */
+      --font-family-mono: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      --font-size-root: 16px;
+      
+      --font-size-2xs: 0.6875rem; /* 11px */
+      --font-size-xs: 0.75rem;    /* 12px */
+      --font-size-sm: 0.875rem;   /* 14px */
+      --font-size-base: 1rem;     /* 16px */
+      --font-size-lg: 1.125rem;   /* 18px */
+      --font-size-xl: 1.25rem;    /* 20px */
+      --font-size-2xl: 1.5rem;    /* 24px */
+      --font-size-3xl: 1.875rem;  /* 30px */
+      --font-size-4xl: 2.25rem;   /* 36px */
+
+      --font-weight-regular: 400;
+      --font-weight-medium: 500;
+      --font-weight-semibold: 600;
+      --font-weight-bold: 700;
+      --font-weight-extrabold: 800;
+
+      --line-height-tight: 1.2;
+      --line-height-normal: 1.5;
+      --line-height-relaxed: 1.625;
+
+      /* --- Espaciado, Layout y Radios --- */
+      --topbar-height: 60px;
+      --radius-sm: 0.375rem;      /* 6px */
+      --radius-md: 0.5rem;        /* 8px */
+      --radius-lg: 0.75rem;       /* 12px */
+      --radius-xl: 1rem;          /* 16px */
+      --radius-2xl: 1.5rem;       /* 24px */
+      --radius-full: 9999px;
+
+      /* --- Transiciones y Z-Index --- */
+      --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-base: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      --z-base: 1;
+      --z-card: 10;
+      --z-sticky: 100;
+      --z-drawer: 1000;
+      --z-popover: 1050;
+      --z-modal: 10000;
+      --z-toast: 10010;
+
+      /* --- Paleta base con nombre: todos los colores salen de aquí; temas y componentes usan estos nombres.
+             Marca Joli tomada de Pandora (frontend-admin/src/variables.css), referencia oficial (ADR 0004). --- */
+      --blanco: #ffffff;
+      --negro: #000000;
+      /* Joli (logo y sitio web) */
+      --joli-morado: #463577;            /* Principal */
+      --joli-morado-oscuro: #381c55;
+      --joli-morado-profundo: #302056;
+      --joli-morado-texto: #302056;
+      --joli-morado-noche: #16162a;
+      --joli-indigo-noche: #232138;
+      --joli-morado-medio: #6d55a3;
+      --joli-morado-claro: #9b87d9;
+      --joli-lavanda: #9b87d9;
+      --joli-lavanda-claro: #b3a2e6;
+      --joli-lavanda-fuerte: #c7b9f0;
+      --joli-lavanda-200: #d8cbef;
+      --joli-lavanda-100: #ebe4f7;
+      --joli-lavanda-50: #f7f4fc;
+      --joli-niebla: #f3effc;
+      --joli-amarillo: #e9c20c;          /* Acento */
+      --joli-amarillo-brillo: #fec700;
+      --joli-amarillo-claro: #ffac00;
+      --joli-naranja: #d4652c;           /* Secundario */
+      --joli-azul: #67b6d9;              /* Secundario */
+      /* Grises (slate) */
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-450: #8391a7;
+      --slate-500: #64748b;
+      --slate-550: #5f6e84;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --slate-950: #020617;
+      /* Fondos noche (neutro profundo con matiz morado) */
+      --noche-viewport: #0b0b14;
+      --noche-card: #12121e;
+      --noche-input: #171726;
+      --noche-elevated: #1a1a2b;
+      --dia-viewport: #f4f6fa;
+      /* Estados */
+      --red-100: #fee2e2;
+      --red-200: #fecdd3;
+      --red-300: #fca5a5;
+      --red-500: #ef4444;
+      --red-700: #b91c1c;
+      --red-800: #991b1b;
+      --rose-500: #f43f5e;
+      --amber-500: #ffac00;
+      --amber-700: #b45309;
+      --emerald-500: #10b981;
+      --emerald-700: #047857;
+      --sky-500: #0ea5e9;
+      --blue-500: #3b82f6;
+      --blue-700: #1d4ed8;
+      /* Categorías (iconos de KPI, series de gráficas) */
+      --cyan-500: #06b6d4;
+      --indigo-500: #6366f1;
+      --violet-500: #8b5cf6;
+      /* Terceros que no cambian con el tema */
+      --excel-verde: #107c41;
+      --excel-verde-oscuro: #0e6835;
+
+      /* --- Marca: rellenos sólidos (texto blanco encima) y acento amarillo para la acción principal --- */
+      --brand-solid: var(--joli-morado);
+      --brand-solid-hover: var(--joli-morado-oscuro);
+      --brand-gradient: linear-gradient(135deg, var(--joli-morado) 0%, var(--joli-morado-oscuro) 100%);
+      --brand-accent: var(--joli-amarillo-brillo);
+      --brand-accent-hover: var(--joli-amarillo-claro);
+      --text-on-solid: var(--blanco);              /* Sobre --brand-solid, --status-error sólido o Excel */
+      --text-on-accent: var(--joli-morado-noche);  /* Sobre --brand-accent (amarillo) */
+
+      --status-success: var(--emerald-500);
+      --status-error: var(--rose-500);
+      --status-warning: var(--joli-amarillo);
+      --status-info: var(--sky-500);
+      --status-error-solid: var(--red-700);       /* Relleno de error con texto blanco: 6,5:1 (el rosa da 3,7:1) */
+
+      --status-success-bg: color-mix(in srgb, var(--emerald-500) 15%, transparent);
+      --status-error-bg: color-mix(in srgb, var(--rose-500) 15%, transparent);
+      --status-warning-bg: color-mix(in srgb, var(--joli-amarillo) 15%, transparent);
+      --status-info-bg: color-mix(in srgb, var(--sky-500) 15%, transparent);
+
+      /* --- Escala de espaciado --- */
+      --space-1: 0.25rem;  /* 4px */
+      --space-2: 0.5rem;   /* 8px */
+      --space-3: 0.75rem;  /* 12px */
+      --space-4: 1rem;     /* 16px */
+      --space-5: 1.25rem;  /* 20px */
+      --space-6: 1.5rem;   /* 24px */
+      --space-8: 2rem;     /* 32px */
+
+      /* --- Acentos categóricos (iconos de KPI, series de gráficas, categorías) ---
+         Uso: color de icono/serie. Para fondos translúcidos use
+         color-mix(in srgb, var(--accent-*) 12%, transparent). Primero los secundarios de la marca. */
+      --accent-blue: var(--joli-azul);
+      --accent-orange: var(--joli-naranja);
+      --accent-yellow: var(--joli-amarillo);
+      --accent-cyan: var(--cyan-500);
+      --accent-indigo: var(--indigo-500);
+      --accent-violet: var(--violet-500);
+      --accent-excel: var(--excel-verde);    /* Botón "Exportar a Excel" (color reconocible de la herramienta) */
+      --accent-excel-hover: var(--excel-verde-oscuro);
+
+      /* --- Superficies que NO cambian con el tema ---
+         Papel de documentos (PDF, firma) y capas sobre video/cámara o visores. */
+      --surface-paper: var(--blanco);
+      --ink-signature: var(--slate-900);      /* Trazo de firma: debe verse sobre papel blanco impreso */
+      --overlay-scrim: color-mix(in srgb, var(--slate-900) 72%, transparent);    /* Fondo de modales y cortinas sobre video */
+      --overlay-surface: color-mix(in srgb, var(--slate-900) 85%, transparent);  /* Píldoras/controles flotantes sobre video o PDF */
+      --overlay-border: color-mix(in srgb, var(--blanco) 12%, transparent);
+      --overlay-control-hover: color-mix(in srgb, var(--blanco) 20%, transparent);
+      --text-on-overlay: var(--slate-50);
+
+      /* --- Series de gráficas (colores de datos): marca, luego secundarios Joli --- */
+      --chart-primary: var(--brand-primary);
+      --chart-secondary: var(--joli-azul);
+      --chart-warning: var(--status-warning);
+      --chart-danger: var(--status-error);
+      --chart-accent: var(--joli-naranja);
+      --chart-purple: var(--joli-morado-medio);
     }
 
-    [data-theme="light"] {
-      --color-bg-body: #F8FAFC;
-      --color-bg-card: #FFFFFF;
-      --color-border: #E2E8F0;
-      --color-text-primary: #0F172A;
-      --color-text-secondary: #475569;
-      --color-text-muted: #94A3B8;
+    /* --------------------------------------------------------------------------
+       2. TEMA MODO NOCHE (DARK MODE - POR DEFECTO)
+       Soporte simultáneo para :root, [data-theme='dark'] y [data-bs-theme='dark']
+       -------------------------------------------------------------------------- */
+    :root,
+    [data-theme='dark'],
+    [data-bs-theme='dark'] {
+      color-scheme: dark;
+
+      /* Marca para texto, íconos, bordes y rellenos (en noche, lavanda Joli: se lee sobre fondo oscuro) */
+      --brand-primary: var(--joli-lavanda);
+      --brand-primary-hover: var(--joli-lavanda-claro);
+      --brand-primary-light: var(--joli-lavanda-claro);
+      --brand-primary-strong: var(--joli-lavanda-fuerte);
+      --brand-primary-rgb: 155, 135, 217;
+      --brand-tint: rgba(var(--brand-primary-rgb), 0.10);
+      --brand-tint-strong: rgba(var(--brand-primary-rgb), 0.18);
+      --brand-glow: color-mix(in srgb, var(--joli-morado) 35%, transparent);
+
+      /* Superficies y Fondos */
+      --bg-viewport: var(--noche-viewport);
+      --bg-card: var(--noche-card);
+      --bg-elevated: var(--noche-elevated);
+      --bg-active: var(--joli-indigo-noche);
+      --bg-hover: color-mix(in srgb, var(--blanco) 4.5%, transparent);
+      --bg-input: var(--noche-input);
+      --bg-input-focus: var(--noche-card);
+      --bg-btn-secondary: color-mix(in srgb, var(--noche-elevated) 85%, transparent);
+      --bg-btn-secondary-hover: color-mix(in srgb, var(--joli-indigo-noche) 95%, transparent);
+
+      /* Jerarquía de Texto */
+      --text-primary: var(--slate-50);
+      --text-secondary: var(--slate-300);
+      --text-muted: var(--slate-400);
+      --text-tertiary: var(--slate-450);
+      --text-on-brand: var(--joli-morado-noche);   /* Texto sobre --brand-primary (lavanda): el blanco no llega a 4,5:1 */
+      --text-on-primary: var(--text-on-brand);
+
+      /* Bordes y Separadores */
+      --border-subtle: color-mix(in srgb, var(--blanco) 7%, transparent);
+      --border-strong: color-mix(in srgb, var(--blanco) 14%, transparent);
+      --border-card-accent: rgba(var(--brand-primary-rgb), 0.35);
+      --border-focus: var(--brand-primary);
+      --border-error: var(--status-error);
+
+      /* Sombras y Glassmorphism */
+      --glass-blur: blur(20px);
+      --glass-bg: color-mix(in srgb, var(--noche-card) 88%, transparent);
+      --glass-border: color-mix(in srgb, var(--blanco) 9%, transparent);
+      --glass-shadow: 0 25px 50px -12px color-mix(in srgb, var(--negro) 75%, transparent), 0 0 20px -5px var(--brand-glow);
+      --shadow-card: 0 4px 20px color-mix(in srgb, var(--negro) 35%, transparent);
+      --shadow-popover: 0 14px 35px color-mix(in srgb, var(--negro) 55%, transparent);
+      --shadow-modal: 0 25px 60px color-mix(in srgb, var(--negro) 75%, transparent);
+      --shadow-input-focus: 0 0 0 3px rgba(var(--brand-primary-rgb), 0.3);
+      --shadow-error-focus: 0 0 0 3px color-mix(in srgb, var(--rose-500) 25%, transparent);
+
+      /* Halos de Fondo: morado y amarillo Joli */
+      --orb-color-primary: color-mix(in srgb, var(--joli-morado-claro) 22%, transparent);
+      --orb-color-secondary: color-mix(in srgb, var(--joli-amarillo) 10%, transparent);
+
+      /* Alertas */
+      --alert-error-bg: color-mix(in srgb, var(--rose-500) 12%, transparent);
+      --alert-error-border: color-mix(in srgb, var(--rose-500) 30%, transparent);
+      --alert-error-text: var(--red-200);
+
+      /* Gráficas: rejilla, ejes y tooltip */
+      --chart-grid: color-mix(in srgb, var(--slate-700) 50%, transparent);
+      --chart-text: var(--slate-400);
+      --chart-tooltip-bg: color-mix(in srgb, var(--noche-elevated) 95%, transparent);
+      --chart-tooltip-border: color-mix(in srgb, var(--blanco) 10%, transparent);
+      --chart-tooltip-text: var(--slate-50);
+      --chart-tooltip-label: var(--slate-400);
+
+      /* --- Aliases Canónicos de Compatibilidad --- */
+      --background: var(--bg-viewport);
+      --surface: var(--bg-viewport);
+      --surface-card: var(--bg-card);
+      --surface-elevated: var(--bg-elevated);
+      --surface-active: var(--bg-active);
+      --border-color: var(--border-subtle);
+
+      /* Controles de formulario e inputs */
+      --input-height: 38px;
+      --input-bg: var(--bg-card);
+      --input-border: color-mix(in srgb, var(--blanco) 38%, transparent);   /* 3,6:1 sobre la tarjeta (WCAG 1.4.11) */
+      --input-border-hover: rgba(var(--brand-primary-rgb), 0.55);
+      --input-focus-border: var(--brand-primary);
+      --input-focus-ring: rgba(var(--brand-primary-rgb), 0.3);
+      --input-text: var(--text-primary);
+      --input-placeholder: var(--text-muted);
+      --label-color: var(--text-secondary);
     }
+
+    /* --------------------------------------------------------------------------
+       3. TEMA MODO DÍA (LIGHT MODE)
+       Soporte simultáneo para [data-theme='light'] y [data-bs-theme='light']
+       -------------------------------------------------------------------------- */
+    [data-theme='light'],
+    [data-bs-theme='light'] {
+      color-scheme: light;
+
+      /* Marca en modo día: morado Joli sobre fondo claro */
+      --brand-primary: var(--joli-morado);
+      --brand-primary-hover: var(--joli-morado-oscuro);
+      --brand-primary-light: var(--joli-indigo-noche);
+      --brand-primary-strong: var(--joli-morado-profundo);
+      --brand-primary-rgb: 70, 53, 119;
+      --brand-tint: rgba(var(--brand-primary-rgb), 0.09);
+      --brand-tint-strong: rgba(var(--brand-primary-rgb), 0.16);
+      --brand-glow: rgba(var(--brand-primary-rgb), 0.24);
+
+      /* Superficies y Fondos */
+      --bg-viewport: var(--dia-viewport);
+      --bg-card: var(--blanco);
+      --bg-elevated: var(--slate-50);
+      --bg-active: var(--slate-200);
+      --bg-hover: color-mix(in srgb, var(--negro) 4%, transparent);
+      --bg-input: var(--blanco);
+      --bg-input-focus: var(--blanco);
+      --bg-btn-secondary: var(--blanco);
+      --bg-btn-secondary-hover: var(--slate-100);
+
+      /* Jerarquía de Texto */
+      --text-primary: var(--slate-900);
+      --text-secondary: var(--slate-700);
+      --text-muted: var(--slate-550);      /* 4,8:1 sobre el fondo de página (slate-500 daba 4,4:1) */
+      --text-tertiary: var(--slate-550);
+      --text-on-brand: var(--blanco);              /* Sobre --brand-primary (morado) */
+      --text-on-primary: var(--text-on-brand);
+
+      /* Bordes y Separadores */
+      --border-subtle: var(--slate-200);
+      --border-strong: var(--slate-300);
+      --border-card-accent: rgba(var(--brand-primary-rgb), 0.45);
+      --border-focus: var(--brand-primary);
+      --border-error: var(--status-error);
+
+      /* Sombras y Glassmorphism */
+      --glass-blur: blur(16px);
+      --glass-bg: color-mix(in srgb, var(--blanco) 94%, transparent);
+      --glass-border: color-mix(in srgb, var(--negro) 8%, transparent);
+      --glass-shadow: 0 20px 40px -15px color-mix(in srgb, var(--negro) 8%, transparent), 0 0 15px -3px rgba(var(--brand-primary-rgb), 0.15);
+      --shadow-card: 0 2px 10px color-mix(in srgb, var(--negro) 5%, transparent);
+      --shadow-popover: 0 12px 30px color-mix(in srgb, var(--negro) 12%, transparent);
+      --shadow-modal: 0 20px 50px color-mix(in srgb, var(--negro) 20%, transparent);
+      --shadow-input-focus: 0 0 0 3px rgba(var(--brand-primary-rgb), 0.3);
+      --shadow-error-focus: 0 0 0 3px color-mix(in srgb, var(--rose-500) 18%, transparent);
+
+      /* Halos de Fondo */
+      --orb-color-primary: color-mix(in srgb, var(--joli-morado-medio) 10%, transparent);
+      --orb-color-secondary: color-mix(in srgb, var(--joli-amarillo) 8%, transparent);
+
+      /* Alertas */
+      --alert-error-bg: color-mix(in srgb, var(--red-100) 70%, transparent);
+      --alert-error-border: var(--red-300);
+      --alert-error-text: var(--red-800);
+
+      /* Gráficas: rejilla, ejes y tooltip */
+      --chart-grid: color-mix(in srgb, var(--slate-300) 80%, transparent);
+      --chart-text: var(--slate-500);
+      --chart-tooltip-bg: color-mix(in srgb, var(--slate-900) 92%, transparent);
+      --chart-tooltip-border: color-mix(in srgb, var(--blanco) 15%, transparent);
+      --chart-tooltip-text: var(--slate-50);
+      --chart-tooltip-label: var(--slate-300);
+
+      /* --- Aliases Canónicos de Compatibilidad --- */
+      --background: var(--bg-viewport);
+      --surface: var(--bg-viewport);
+      --surface-card: var(--bg-card);
+      --surface-elevated: var(--bg-elevated);
+      --surface-active: var(--bg-active);
+      --border-color: var(--border-subtle);
+
+      /* Controles de formulario e inputs */
+      --input-height: 38px;
+      --input-bg: var(--blanco);
+      --input-border: var(--slate-450);   /* 3,2:1 sobre blanco (WCAG 1.4.11) */
+      --input-border-hover: var(--slate-500);
+      --input-focus-border: var(--brand-primary);
+      --input-focus-ring: rgba(var(--brand-primary-rgb), 0.22);
+      --input-text: var(--slate-900);
+      --input-placeholder: var(--slate-500);
+      --label-color: var(--slate-600);
+    }
+
+    /* --------------------------------------------------------------------------
+       3b. ALIAS DE COMPATIBILIDAD (OBSOLETOS)
+       Nombres heredados que aparecen en especificaciones y proyectos anteriores.
+       Se resuelven contra los tokens canónicos para que nada quede sin color.
+       El código nuevo NO DEBERÍA usarlos: use el token canónico de la derecha.
+       Se declaran sobre cada contenedor con tema para que se recalculen si el
+       atributo data-theme se aplica en un elemento distinto de <html>.
+       -------------------------------------------------------------------------- */
+    :root,
+    [data-theme],
+    [data-bs-theme] {
+      /* Marca y estados */
+      --primary: var(--brand-primary);
+      --color-primary: var(--brand-primary);
+      --color-primary-light: var(--brand-primary-light);
+      --color-primary-dark: var(--brand-primary-hover);
+      --accent-color: var(--brand-primary);
+      --color-danger: var(--status-error);
+      --color-warning: var(--status-warning);
+      --error: var(--status-error);
+
+      /* Texto */
+      --color-text-primary: var(--text-primary);
+      --color-text-main: var(--text-primary);
+      --color-text-secondary: var(--text-secondary);
+      --color-text-muted: var(--text-muted);
+
+      /* Superficies */
+      --bg-base: var(--bg-viewport);
+      --color-bg-base: var(--bg-viewport);
+      --color-bg-body: var(--bg-viewport);
+      --color-bg-surface-dim: var(--bg-viewport);
+      --bg-surface: var(--bg-card);
+      --color-bg-card: var(--bg-card);
+      --color-bg-surface: var(--bg-card);
+      --color-bg-surface-elevated: var(--bg-elevated);
+      --bg-secondary: var(--bg-elevated);
+      --bg-muted: var(--bg-elevated);
+      --bg-tertiary: var(--bg-active);
+      --color-bg-card-hover: var(--bg-hover);
+      --color-bg-input: var(--bg-input);
+
+      /* Bordes y foco */
+      --color-border: var(--border-subtle);
+      --color-border-subtle: var(--border-subtle);
+      --border-default: var(--border-subtle);
+      --color-border-hover: var(--border-strong);
+      --focus-ring: var(--shadow-input-focus);
+
+      /* Tipografía */
+      --weight-regular: var(--font-weight-regular);
+      --weight-medium: var(--font-weight-medium);
+      --weight-semibold: var(--font-weight-semibold);
+      --weight-bold: var(--font-weight-bold);
+      --weight-extrabold: var(--font-weight-extrabold);
+      --text-xs: var(--font-size-xs);
+      --text-sm: var(--font-size-sm);
+      --text-base: var(--font-size-base);
+      --text-lg: var(--font-size-lg);
+      --text-xl: var(--font-size-xl);
+      --text-2xl: var(--font-size-2xl);
+
+      /* Sombras, radios, tiempos y layout */
+      --shadow-sm: var(--shadow-card);
+      --shadow-md: var(--shadow-popover);
+      --shadow-xl: var(--shadow-modal);
+      --radius-pill: var(--radius-full);
+      --border-radius-sm: var(--radius-sm);
+      --border-radius-md: var(--radius-md);
+      --border-radius-lg: var(--radius-lg);
+      --transition-normal: var(--transition-base);
+      --topheader-height: var(--topbar-height);
+    }
+
+    /* Nombres propios de esta maqueta, resueltos contra los tokens oficiales */
+    :root,
+    [data-theme] {
+      --color-on-primary: var(--text-on-brand);
+      --color-export: var(--accent-excel);
+      --color-export-hover: var(--accent-excel-hover);
+      --color-primary-hover: var(--brand-primary-hover);
+    }
+
 
     body {
       font-family: var(--font-family);
@@ -75,7 +487,7 @@
     .mockup-tag {
       font-size: 11px;
       font-weight: 800;
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(var(--brand-primary-rgb), 0.15);
       color: var(--color-primary);
       padding: 3px 8px;
       border-radius: var(--radius-sm);
@@ -131,7 +543,7 @@
 
     .joli-kpi-card.active-filter {
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 0 2px rgba(var(--brand-primary-rgb), 0.25);
     }
 
     .kpi-filter-badge {
@@ -144,7 +556,7 @@
       color: var(--color-on-primary);
       padding: 2px 7px;
       border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 2px 6px rgba(var(--brand-primary-rgb), 0.4);
     }
 
     .kpi-top-line {
@@ -212,7 +624,7 @@
       align-items: center;
       gap: 8px;
       padding: 6px 12px;
-      background: rgba(0, 0, 0, 0.12);
+      background: color-mix(in srgb, var(--negro) 12%, transparent);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       width: 280px;
@@ -252,7 +664,7 @@
     }
 
     .joli-table thead th {
-      background: rgba(0, 0, 0, 0.18);
+      background: color-mix(in srgb, var(--negro) 18%, transparent);
       color: var(--color-text-secondary);
       font-size: 11px;
       font-weight: 700;
@@ -278,7 +690,7 @@
       cursor: pointer;
     }
     .filter-btn-excel:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: color-mix(in srgb, var(--blanco) 8%, transparent);
       color: var(--color-primary);
     }
 
@@ -290,7 +702,7 @@
     }
 
     .joli-table tbody tr:hover td {
-      background: rgba(255, 255, 255, 0.03);
+      background: color-mix(in srgb, var(--blanco) 3%, transparent);
     }
 
     .badge-status {

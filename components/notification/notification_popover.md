@@ -308,8 +308,8 @@ Solo tokens de `variables.css`; los fondos translúcidos se derivan con `color-m
   height: 18px;
   padding: 0 4px;
   border-radius: var(--radius-full);
-  background: var(--status-error);
-  color: var(--text-on-brand);
+  background: var(--status-error-solid);
+  color: var(--text-on-solid);
   font-size: 10px;
   font-weight: var(--font-weight-extrabold);
   display: grid;
@@ -420,8 +420,8 @@ Solo tokens de `variables.css`; los fondos translúcidos se derivan con `color-m
 
 .joli-tab-badge {
   font-size: 9.5px;
-  background: var(--status-error);
-  color: var(--text-on-brand);
+  background: var(--status-error-solid);
+  color: var(--text-on-solid);
   padding: 1px 5px;
   border-radius: var(--radius-full);
   font-weight: var(--font-weight-extrabold);

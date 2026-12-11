@@ -7,7 +7,7 @@ Este documento detalla las estructuras de contenedor autorizadas para la página
 
 ## 1. Estructura Canónica: Centered Glass Card
 
-Contenedor flotante centralizado en la pantalla con efecto `backdrop-filter: blur()`, acento superior esmeralda y sombras volumétricas.
+Contenedor flotante centralizado en la pantalla con efecto `backdrop-filter: blur()`, acento superior en el color de marca y sombras volumétricas.
 
 > El centrado es una excepción explícita a la regla de layout horizontal ([`layout_rules.md`](../layout/layout_rules.md)): solo aplica a la tarjeta de inicio de sesión y a los modales.
 

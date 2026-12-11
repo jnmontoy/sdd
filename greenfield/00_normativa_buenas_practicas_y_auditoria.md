@@ -307,6 +307,9 @@ Estas reglas dan consistencia entre aplicaciones. Son **DEBERÍA**: se pueden de
 
 *Por qué:* son las fallas que más se repiten en las pruebas con usuarios y casi no cuestan si se tienen en cuenta al diseñar. La lista sirve de revisión rápida; el detalle de cada componente sigue en el catálogo.
 
+**6.11. Marca Joli solo por tokens.** Los colores corporativos (morado, amarillo, naranja y azul Joli) y la tipografía de títulos (Arvo) DEBEN usarse únicamente por los tokens de [`variables.css`](../components/variables.css): `--brand-primary`, `--brand-solid`, `--brand-accent`, `--accent-orange`, `--accent-blue`, `--font-family-heading` y la paleta `--joli-*`. Un componente NO DEBE escribir el valor de un color de marca (`#463577`, `#e9c20c`…) ni cargar fuentes desde un CDN; Arvo se instala con el paquete `@fontsource/arvo` en su versión exacta. El texto sobre un relleno de marca usa su token pareja (`--text-on-brand`, `--text-on-solid`, `--text-on-accent`), que ya cumple 4,5:1 en ambos temas. Única excepción: lo que no entiende CSS (plantillas de correo, SVG de marcas ajenas), que copia el valor del token y lo anota. Ver el [ADR 0004](../memory/adrs/0004_paleta_corporativa_joli.md).
+*Por qué:* la marca vive en un solo archivo; si un componente copia el valor, queda fuera del cambio de tema (en modo Noche el morado no se lee y se usa lavanda) y de cualquier ajuste futuro de la paleta.
+
 ---
 
 ## 7. Contenedores e infraestructura
@@ -343,6 +346,7 @@ Plantillas: [`stack/`](../stack/README.md).
 - [ ] Dependencias e imágenes en su última versión estable, exacta y compatible; sin propuestas de Dependabot pendientes (BP-26).
 - [ ] La interfaz usa tokens y componentes del catálogo, y es accesible por teclado (sección 6).
 - [ ] Los formularios de captura usan la etiqueta flotante y los filtros y buscadores no (6.9).
+- [ ] Los colores de marca y la tipografía de títulos salen solo de tokens de `variables.css`; ningún componente escribe `#463577` u otro valor de la paleta (6.11).
 - [ ] La pantalla responde en menos de 400 ms (o muestra esqueleto), tiene una acción principal, blancos táctiles de 44 px en móvil y errores que dicen cómo corregir (6.10).
 - [ ] `README.md` y `docs/` describen el estado actual (BP-16).
 - [ ] Ningún archivo tocado supera el límite de líneas de su tipo; si ya lo superaba, se extrajo al menos la parte modificada (BP-23).

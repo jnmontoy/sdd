@@ -26,7 +26,7 @@
 ## 3. Identidad visual
 * **Fuente única de colores y tipografía**: [`components/variables.css`](../../components/variables.css). NO DEBEN copiarse valores hexadecimales en el código de los módulos; se usan los tokens `var(--...)`.
 * **Logos**: `Jolifoods.svg`, `Joli.svg`, `logoJoli.png` en `.sdd/assets/`; cada prototipo o proyecto copia los que use a su carpeta `assets/`.
-* **Pendiente de decisión**: la paleta actual de `variables.css` (verde esmeralda) no coincide con la identidad corporativa de Joli Foods (morado, amarillo, azul y naranja; tipografías Gotham y Arvo). Hasta que se decida, se mantiene `variables.css` como está; el cambio, cuando se haga, se hará solo en ese archivo.
+* **Marca (decidida 2026-12-11, [ADR 0004](../adrs/0004_paleta_corporativa_joli.md))**: `variables.css` usa la paleta corporativa Joli: morado `#463577` principal, amarillo `#e9c20c` acento, naranja `#d4652c` y azul `#67b6d9` secundarios (referencia oficial: Pandora). Títulos en Arvo (`--font-family-heading`, paquete `@fontsource/arvo`); el cuerpo sigue con `--font-family`. Los componentes usan la marca solo por tokens (normativa 6.11).
 
 ---
 

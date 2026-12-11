@@ -10,7 +10,7 @@ La **barra superior** es la cabecera persistente de todas las vistas autenticada
 1. **Sin barra lateral por defecto.** La barra superior ocupa el 100% del ancho; la [barra lateral](./sidebar.md) se agrega solo cuando se pide o la app tiene muchos módulos. **Por qué:** maximiza el ancho para tablas.
 2. **Título de la página en la barra, a la izquierda.** El título de la vista actual va junto al logo, separado por `/`, con un badge de contexto opcional; no se repite como `<h1>` grande dentro del cuerpo. **Por qué:** ahorra espacio vertical.
 3. **Sin migas de pan (breadcrumbs)** salvo pedido explícito. **Por qué:** en apps de 1–2 niveles no aportan y ocupan espacio. **Excepción:** apps con jerarquías profundas (3+ niveles).
-4. **Títulos en color neutro** (`--text-primary`); el verde de marca se reserva para estados y acentos. **Por qué:** el color debe significar algo.
+4. **Títulos en color neutro** (`--text-primary`); el color de marca se reserva para estados y acentos. **Por qué:** el color debe significar algo.
 5. **Lado derecho solo para controles de sesión:** tema, notificaciones y perfil.
 
 Todas se pueden desviar con pedido explícito del usuario o una decisión registrada (ADR).

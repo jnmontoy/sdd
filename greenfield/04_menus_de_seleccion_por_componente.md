@@ -490,7 +490,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
      -> Código y CSS listos en: .sdd/components/loader/page_loader.md (Variante 1)
 
  [2] Cargador de Transición de Pantalla Completa (PageLoader)
-     -> Estructura: Isotipo oficial Jolifoods con animación de pulso y spinner perimetral esmeralda.
+     -> Estructura: Isotipo oficial Jolifoods con animación de pulso y spinner perimetral de marca.
      -> Código y CSS listos en: .sdd/components/loader/page_loader.md (Variante 2)
 ====================================================================================================
 ```
@@ -506,7 +506,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
                  OPCIONES DE INTERRUPTOR CONMUTADOR (TOGGLE SWITCH)
 ====================================================================================================
  [1] Toggle Compacto para Fila de Tabla (DataTable Status Switch)
-     -> Estructura: Conmutador miniatura de 32x18px (`.joli-toggle-sm`) con halo esmeralda,
+     -> Estructura: Conmutador miniatura de 32x18px (`.joli-toggle-sm`) con halo de marca,
         badge de estado ('Activo' / 'Inactivo') y ConfirmModal condicionado solo a desactivaciones.
      -> Código y CSS listos en: .sdd/components/toggle/toggle_switch.md (Variante sm)
 
@@ -532,7 +532,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
         y pie con timestamps de auditoría y botones agrupados de acción.
      -> Código y CSS listos en: .sdd/components/card/corporate_card.md (Variante Flat / Raised)
 
- [2] Tarjeta Colapsable con Halo Esmeralda (.joli-card--glow)
+ [2] Tarjeta Colapsable con Halo de Marca (.joli-card--glow)
      -> Estructura: Botón toggle de colapso en cabecera, borde interactivo con halo cromático
         al hover y preservación de scroll interno en el cuerpo.
      -> Código y CSS listos en: .sdd/components/card/corporate_card.md (Variante Glow)
@@ -661,7 +661,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
                  OPCIONES DE ASISTENTE POR ETAPAS (STEPPER WIZARD)
 ====================================================================================================
  [1] Stepper Horizontal Corporativo
-     -> Incluye: Círculos numerados reactivos con brillo esmeralda, líneas conectoras animadas,
+     -> Incluye: Círculos numerados reactivos con brillo de marca, líneas conectoras animadas,
         validación Zod antes de desbloquear el siguiente paso y soporte de pasos opcionales.
      -> Código y CSS listos en: .sdd/components/stepper/stepper_wizard.md
 ====================================================================================================
@@ -701,7 +701,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
 ====================================================================================================
  [1] Tutorial Dividido con Parámetros Contextuales (SplitTutorialModal)
      -> Incluye: Panel izquierdo con credenciales o código copiable con un clic, panel derecho
-        con capturas de pantalla, zoom Lightbox, dots interactivos y resaltado esmeralda de botones.
+        con capturas de pantalla, zoom Lightbox, dots interactivos y resaltado de marca de botones.
      -> Código y CSS listos en: .sdd/components/tutorial/split_tutorial_walkthrough.md
 
  [2] Selector Previo de Opciones de Tutorial (TutorialChooserModal)

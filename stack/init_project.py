@@ -83,6 +83,147 @@ export const ENDPOINTS = {
 } as const;
 """
 
+THEME_TS = """/**
+ * Tema Día / Noche (components/variables.md §1). Actualiza data-theme y data-bs-theme a la vez.
+ */
+import { STORAGE_KEYS, readStorage, writeStorage } from '@/config/storageKeys';
+
+export type Theme = 'dark' | 'light';
+
+export function applyTheme(theme: Theme): void {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', theme);
+  html.setAttribute('data-bs-theme', theme);
+  html.style.colorScheme = theme;
+  writeStorage(STORAGE_KEYS.theme, theme);
+}
+
+export function initialTheme(): Theme {
+  return readStorage(STORAGE_KEYS.theme) === 'light' ? 'light' : 'dark';
+}
+
+export function toggleTheme(): Theme {
+  const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next: Theme = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  return next;
+}
+"""
+
+MAIN_TSX = """import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+// Arvo: tipografía corporativa de títulos (--font-family-heading). Paquete local, sin CDN (ADR 0004).
+import '@fontsource/arvo/400.css';
+import '@fontsource/arvo/700.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+// Tokens de la marca Joli: siempre después de Bootstrap para que manden los tokens.
+import '@/styles/variables.css';
+import { applyTheme, initialTheme } from '@/utils/theme';
+import App from '@/App';
+
+applyTheme(initialTheme());
+
+const root = document.getElementById('root');
+if (!root) throw new Error('Falta el elemento #root en index.html');
+
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+"""
+
+APP_TSX = """/**
+ * Pantalla inicial del proyecto recién creado. Reemplácela por el login y las rutas
+ * (greenfield/pages/login y components/). Solo usa tokens de variables.css (normativa 6.11).
+ */
+import { useState } from 'react';
+import { toggleTheme, type Theme } from '@/utils/theme';
+
+export default function App() {
+  const [theme, setTheme] = useState<Theme>(
+    document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+  );
+
+  return (
+    <main
+      style={{
+        minHeight: '100vh',
+        width: '100%',
+        padding: 'var(--space-8)',
+        background: 'var(--bg-viewport)',
+        color: 'var(--text-primary)',
+        fontFamily: 'var(--font-family)',
+      }}
+    >
+      <h1 style={{ color: 'var(--brand-primary)' }}>{import.meta.env.VITE_APP_SLUG ?? 'app'}</h1>
+      <p style={{ color: 'var(--text-secondary)' }}>
+        Proyecto creado con el SDD Joli. Arme el login con greenfield/pages/login.
+      </p>
+      <button
+        type="button"
+        onClick={() => setTheme(toggleTheme())}
+        style={{
+          background: 'var(--brand-primary)',
+          color: 'var(--text-on-brand)',
+          border: 'none',
+          borderRadius: 'var(--radius-md)',
+          padding: 'var(--space-2) var(--space-4)',
+          fontWeight: 600,
+        }}
+      >
+        {theme === 'dark' ? 'Cambiar a modo Día' : 'Cambiar a modo Noche'}
+      </button>
+    </main>
+  );
+}
+"""
+
+VITE_ENV_D_TS = """/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_API_URL: string;
+  readonly VITE_APP_SLUG?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+"""
+
+VITE_CONFIG_TS = """import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: { port: 5173 },
+  test: { environment: 'jsdom', globals: true },
+});
+"""
+
+TSCONFIG_JSON = """{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "vite.config.ts"]
+}
+"""
+
 STORAGE_KEYS_TS = """/**
  * Claves de almacenamiento del navegador. Llevan el slug de la app porque varias apps
  * pueden compartir origen (mismo dominio, distinta ruta) y pisarse las preferencias.
@@ -407,7 +548,7 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
         "backend/config", "backend/apps/auth_core", "backend/media",
         "frontend/src/assets", "frontend/src/components", "frontend/src/config", "frontend/src/context",
         "frontend/src/hooks", "frontend/src/pages", "frontend/src/schemas", "frontend/src/services",
-        "frontend/src/styles", "frontend/src/types",
+        "frontend/src/styles", "frontend/src/types", "frontend/src/utils",
         "pruebas/unitarias", "pruebas/integracion", "pruebas/e2e",
         "specs/changes", "memory/adrs", "memory/learnings", "docs",
     ):
@@ -450,6 +591,13 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
     write(target / "frontend" / "package.json", pkg)
     write(target / "frontend" / "src" / "services" / "endpoints.ts", ENDPOINTS_TS, overwrite=False)
     write(target / "frontend" / "src" / "config" / "storageKeys.ts", STORAGE_KEYS_TS, overwrite=False)
+    # Arranque mínimo compilable: tokens Joli, Arvo y tema Día/Noche (ADR 0004).
+    write(target / "frontend" / "src" / "utils" / "theme.ts", THEME_TS, overwrite=False)
+    write(target / "frontend" / "src" / "main.tsx", MAIN_TSX, overwrite=False)
+    write(target / "frontend" / "src" / "App.tsx", APP_TSX, overwrite=False)
+    write(target / "frontend" / "src" / "vite-env.d.ts", VITE_ENV_D_TS, overwrite=False)
+    write(target / "frontend" / "vite.config.ts", VITE_CONFIG_TS, overwrite=False)
+    write(target / "frontend" / "tsconfig.json", TSCONFIG_JSON, overwrite=False)
     write(target / "frontend" / ".env.development",
           f"VITE_API_URL=http://localhost:8000\nVITE_APP_SLUG={slug}\n", overwrite=False)
     write(target / "frontend" / "index.html", f"""<!doctype html>

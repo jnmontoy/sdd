@@ -186,7 +186,7 @@ El verde de Excel se toma del token `--accent-excel` de `variables.css`.
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-excel);
   background: var(--accent-excel);
-  color: var(--text-on-brand);
+  color: var(--text-on-solid);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }

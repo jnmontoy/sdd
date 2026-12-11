@@ -109,7 +109,7 @@ Cuando un usuario o desarrollador solicite: *"Quiero crear un complemento"*, *"A
 
 [21] Cargadores y Skeletons de Transición (PageLoader & TableSkeleton)
      -> Ideal para: Estados de carga, transiciones de pantalla y feedback visual de peticiones asíncronas.
-     -> Incluye: Isotipo SVG Jolifoods animado, spinner con halo esmeralda y shimmers en tabla sin layout shift.
+     -> Incluye: Isotipo SVG Jolifoods animado, spinner con halo de marca y shimmers en tabla sin layout shift.
 
 [22] Arquitectura de Actualización Reactiva en Tiempo Real (JS Smart Polling & Celery/Redis)
      -> Ideal para: Monitoreo en vivo de porterías, estado de pedidos, balance de inventario y jobs pesados.
@@ -117,7 +117,7 @@ Cuando un usuario o desarrollador solicite: *"Quiero crear un complemento"*, *"A
 
 [23] Conmutador de Estado Inmediato (ToggleSwitch / Activar Usuario)
      -> Ideal para: Habilitar/suspender usuarios en un clic, alternar directivas y switches de configuración.
-     -> Incluye: Interruptor esmeralda animado, soporte de accesibilidad ARIA, variante miniatura para DataTable
+     -> Incluye: Interruptor de marca animado, soporte de accesibilidad ARIA, variante miniatura para DataTable
         y flujo con ConfirmModal de justificación ante suspensiones de cuentas.
 
 [24] Tarjeta Corporativa con Header, Body y Footer (CorporateCard)
@@ -488,7 +488,7 @@ Cuando un usuario o desarrollador solicite: *"Quiero crear un complemento"*, *"A
 - **Preguntas que debe hacer la IA**:
   1. *¿El tutorial requiere selección previa entre múltiples opciones?* (ej. "¿Cómo conectar Power BI?" vs. "¿Cómo conectar Excel?" usando `TutorialChooserModal`).
   2. *¿Qué parámetros o datos de referencia deben mostrarse fijos en el panel izquierdo?* (Servidor, base de datos, usuario de solo lectura o código con botón de copiado; NO DEBEN mostrarse contraseñas permanentes).
-  3. *¿Cuáles son los pasos, imágenes y textos explicativos con botones marcados entre comillas para resaltar en verde esmeralda?*
+  3. *¿Cuáles son los pasos, imágenes y textos explicativos con botones marcados entre comillas para resaltar con el color de marca?*
   4. *¿Se requiere soporte de ampliación de imagen en pantalla completa (ImageLightbox)?*
 
 

@@ -5,7 +5,7 @@ Esta especificación define la **plantilla de correo electrónico corporativo** 
 
 Diseñada con **HTML transaccional en línea (inline-styles)** para maximizar la compatibilidad con Microsoft Outlook (escritorio y web), Gmail, Apple Mail y clientes móviles. Se debe verificar el renderizado en los clientes reales que usa la compañía antes de publicarla.
 
-> **Excepción de colores:** los clientes de correo no soportan variables CSS, por eso esta plantilla usa colores hex en línea. Son copia de los tokens de `variables.css` (tema Noche) y DEBEN actualizarse si cambia la paleta.
+> **Excepción de colores:** los clientes de correo no soportan variables CSS, por eso esta plantilla usa colores hex en línea. Son copia de los tokens de `variables.css` (tema Noche, marca Joli: botón `--joli-morado` `#463577` con texto blanco, 10,3:1; textos de marca `--joli-lavanda` `#9b87d9`, 4,8:1 sobre la tarjeta) y DEBEN actualizarse si cambia la paleta.
 
 ### Reglas de seguridad del flujo de recuperación
 - El token del enlace DEBE ser aleatorio (p. ej. `secrets.token_urlsafe(32)`), de un solo uso y con vencimiento corto; en base de datos se guarda solo su hash.
@@ -58,13 +58,13 @@ La plantilla acepta las siguientes variables de contexto (Jinja2 / Django Templa
           
           <!-- CABECERA CON MARCA JOLI FOODS -->
           <tr>
-            <td align="center" style="padding: 36px 30px 24px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(30, 41, 59, 0) 100%);">
+            <td align="center" style="padding: 36px 30px 24px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); background: linear-gradient(180deg, rgba(155, 135, 217, 0.10) 0%, rgba(30, 41, 59, 0) 100%);">
               <!-- LOGO VECTORIAL O IMAGEN HOSTED -->
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center">
                     <span style="font-size: 26px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
-                      Joli<span style="color: #10b981;">foods</span>
+                      Joli<span style="color: #9b87d9;">foods</span>
                     </span>
                   </td>
                 </tr>
@@ -87,25 +87,25 @@ La plantilla acepta las siguientes variables de contexto (Jinja2 / Django Templa
               </h1>
               
               <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #cbd5e1;">
-                Hola <strong style="color: #ffffff;">{{ nombre_usuario }}</strong> (Doc. <span style="font-family: monospace; color: #10b981;">{{ numero_documento }}</span>),
+                Hola <strong style="color: #ffffff;">{{ nombre_usuario }}</strong> (Doc. <span style="font-family: monospace; color: #9b87d9;">{{ numero_documento }}</span>),
               </p>
 
               <p style="margin: 0 0 28px 0; font-size: 14px; line-height: 1.6; color: #94a3b8;">
                 Hemos recibido una solicitud para cambiar la contraseña de tu cuenta institucional. Haz clic en el botón siguiente para definir tu nueva clave de acceso seguro:
               </p>
 
-              <!-- BOTÓN PRINCIPAL DE ACCIÓN (ESMERALDA INSTITUCIONAL) -->
+              <!-- BOTÓN PRINCIPAL DE ACCIÓN (MORADO JOLI) -->
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td align="center" style="padding: 10px 0 28px 0;">
                     <!--[if mso]>
-                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ enlace_recuperacion }}" style="height:48px;v-text-anchor:middle;width:280px;" arcsize="18%" stroke="f" fillcolor="#10b981">
+                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ enlace_recuperacion }}" style="height:48px;v-text-anchor:middle;width:280px;" arcsize="18%" stroke="f" fillcolor="#463577">
                     <w:anchorlock/>
                     <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">Restablecer mi Contraseña</center>
                     </v:roundrect>
                     <![endif]-->
                     <!--[if !mso]><!-->
-                    <a href="{{ enlace_recuperacion }}" target="_blank" style="display: inline-block; background-color: #10b981; color: #ffffff; font-size: 15px; font-weight: 700; text-decoration: none; padding: 14px 36px; border-radius: 10px; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35); text-align: center;">
+                    <a href="{{ enlace_recuperacion }}" target="_blank" style="display: inline-block; background-color: #463577; color: #ffffff; font-size: 15px; font-weight: 700; text-decoration: none; padding: 14px 36px; border-radius: 10px; box-shadow: 0 4px 16px rgba(70, 53, 119, 0.35); text-align: center;">
                       Restablecer mi Contraseña
                     </a>
                     <!--<![endif]-->
@@ -114,11 +114,11 @@ La plantilla acepta las siguientes variables de contexto (Jinja2 / Django Templa
               </table>
 
               <!-- ADVERTENCIA DE SEGURIDAD Y EXPIRACIÓN -->
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: rgba(15, 23, 42, 0.6); border-radius: 8px; border-left: 3px solid #10b981; margin-bottom: 24px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: rgba(15, 23, 42, 0.6); border-radius: 8px; border-left: 3px solid #9b87d9; margin-bottom: 24px;">
                 <tr>
                   <td style="padding: 14px 16px;">
                     <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #e2e8f0;">
-                      <strong style="color: #10b981;">Importante:</strong> Este enlace caduca automáticamente en <strong>{{ tiempo_expiracion_minutos }} minutos</strong> y solo puede ser utilizado una única vez.
+                      <strong style="color: #9b87d9;">Importante:</strong> Este enlace caduca automáticamente en <strong>{{ tiempo_expiracion_minutos }} minutos</strong> y solo puede ser utilizado una única vez.
                     </p>
                   </td>
                 </tr>
@@ -128,7 +128,7 @@ La plantilla acepta las siguientes variables de contexto (Jinja2 / Django Templa
               <p style="margin: 0 0 8px 0; font-size: 12px; color: #64748b; line-height: 1.5;">
                 Si el botón no funciona, copia y pega la siguiente URL en tu navegador web:
               </p>
-              <p style="margin: 0 0 24px 0; font-size: 12px; word-break: break-all; color: #10b981; font-family: monospace; background-color: #0b1120; padding: 10px 12px; border-radius: 6px;">
+              <p style="margin: 0 0 24px 0; font-size: 12px; word-break: break-all; color: #9b87d9; font-family: monospace; background-color: #0b1120; padding: 10px 12px; border-radius: 6px;">
                 {{ enlace_recuperacion }}
               </p>
 

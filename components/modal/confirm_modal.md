@@ -385,11 +385,11 @@ Los estilos del campo de justificación (`.joli-modal-justification-*`, `.joli-m
   transform: translateY(-1px);
 }
 
-.joli-btn-modal-primary.danger  { background: var(--status-error); }
-.joli-btn-modal-primary.warning { background: var(--status-warning); }
-.joli-btn-modal-primary.info    { background: var(--status-info); }
+.joli-btn-modal-primary.danger  { background: var(--status-error-solid); color: var(--text-on-solid); }
+.joli-btn-modal-primary.warning { background: var(--status-warning); color: var(--text-on-accent); }
+.joli-btn-modal-primary.info    { background: var(--status-info); color: var(--text-on-accent); }
 .joli-btn-modal-primary.primary { background: var(--brand-primary); }
-.joli-btn-modal-primary.success { background: var(--status-success); }
+.joli-btn-modal-primary.success { background: var(--status-success); color: var(--text-on-accent); }
 /* Pendiente de paleta: texto blanco sobre --status-warning / --brand-primary no alcanza 4.5:1.
    Se propone un token --text-on-status (texto oscuro) en variables.css. */
 

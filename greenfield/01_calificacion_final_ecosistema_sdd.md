@@ -55,7 +55,7 @@ Cada capacidad se clasifica en uno de tres niveles:
 1. **Mucha norma y poca verificación automática.** La mayoría de las reglas dependen de la disciplina del equipo. Sin CI que las compruebe, se degradan.
 2. **Componentes como texto, no como paquete.** Cada proyecto copia el código; las correcciones no se propagan.
 3. **Sin evidencia de adopción.** No hay registro de qué proyectos usan el SDD ni de resultados (defectos, tiempos de entrega) antes y después.
-4. **Identidad visual no alineada.** `variables.css` usa una paleta verde esmeralda y tipografía Inter; la identidad corporativa de Joli Foods es morado, amarillo, azul y naranja con Gotham y Arvo. Es una decisión de negocio pendiente.
+4. **Identidad visual (resuelto 2026-12-11).** `variables.css` usa la paleta corporativa Joli (morado, amarillo, naranja y azul) y Arvo en los títulos; ver el [ADR 0004](../memory/adrs/0004_paleta_corporativa_joli.md).
 5. **Riesgo de rigidez.** Varias convenciones de diseño (ancho completo, drawer para CRUD, paginador arriba) son preferencias razonables, no requisitos de seguridad; tratarlas como absolutas puede producir malas soluciones en casos que no encajan. Por eso se expresan como DEBERÍA, con desviación registrada en un ADR.
 
 ## 5. Prioridades sugeridas

@@ -35,7 +35,7 @@ En el SDD esta carpeta es una **plantilla**: se copia a la raíz de cada proyect
         └── conventions.md      # Convenciones de negocio, datos y formato
 ```
 
-`adrs/0001_arquitectura_hibrida_fastapi_django.md` es la decisión base del stack del SDD; el proyecto la hereda y puede reemplazarla con un ADR propio si cambia de stack. `adrs/0002_politica_de_versiones_y_actualizacion.md` fija la política de versiones (BP-26) y las excepciones de compatibilidad vigentes al crear el proyecto. `adrs/0003_pruebas_a_pedido_del_responsable.md`: las pruebas se escriben solo cuando el responsable las pide (BP-27).
+`adrs/0001_arquitectura_hibrida_fastapi_django.md` es la decisión base del stack del SDD; el proyecto la hereda y puede reemplazarla con un ADR propio si cambia de stack. `adrs/0002_politica_de_versiones_y_actualizacion.md` fija la política de versiones (BP-26) y las excepciones de compatibilidad vigentes al crear el proyecto. `adrs/0003_pruebas_a_pedido_del_responsable.md`: las pruebas se escriben solo cuando el responsable las pide (BP-27). `adrs/0004_paleta_corporativa_joli.md`: paleta corporativa Joli y Arvo para títulos (normativa 6.11).
 
 ---
 

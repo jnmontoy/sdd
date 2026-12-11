@@ -19,7 +19,7 @@ La página DEBERÍA consumir solo los tokens de [`variables.css`](../../../compo
 | Error | `--status-error`, `--alert-error-bg`, `--alert-error-border`, `--alert-error-text` |
 | Fondo | `--bg-viewport`, `--orb-color-primary`, `--orb-color-secondary` |
 
-> La paleta actual de `variables.css` (verde) está pendiente de alinearse con la identidad de marca Joli (morado, amarillo, azul, naranja; Gotham y Arvo). Es una decisión de negocio fuera de este documento; al cambiar los tokens, el login se actualiza sin tocar su CSS.
+> **Marca (decidida 2026-12-11, ADR 0004):** `variables.css` usa la paleta Joli: morado `--joli-morado` como principal (en modo Noche, lavanda `--joli-lavanda` para que se lea sobre fondo oscuro), amarillo `--brand-accent` como acento, naranja y azul secundarios. Los títulos usan Arvo (`--font-family-heading`). El login toma todo de los tokens, sin colores propios en su CSS.
 
 ---
 

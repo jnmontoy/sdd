@@ -83,7 +83,7 @@ Los archivos vectoriales y rasterizados oficiales de Joli Foods se encuentran ce
   user-select: none;
 }
 
-/* Insignia esmeralda translúcida con halo de luz */
+/* Insignia translúcida en el color de marca con halo de luz */
 .joli-login-logo-badge {
   width: 64px;
   height: 64px;

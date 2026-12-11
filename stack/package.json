@@ -30,7 +30,8 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "axios": "1.22.0",
     "recharts": "3.11.3",
-    "react-is": "19.3.1"
+    "react-is": "19.3.1",
+    "@fontsource/arvo": "5.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
