@@ -80,7 +80,8 @@ graph TD
 .joli-login-subtitle { margin: 0.35rem 0 0; font-size: var(--font-size-sm); color: var(--text-muted); }
 
 .joli-login-field { margin-bottom: 1.25rem; }
-.joli-login-label { display: block; margin-bottom: 0.375rem; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--label-color); }
+/* Sin fila de etiqueta aparte: la etiqueta es flotante (normativa §6.9). Su estilo, estados y animación
+   son los de components/form/floating_field.md §5.7 (campo-flotante.css); aquí solo van las medidas del login. */
 .joli-login-input-wrapper { position: relative; display: flex; align-items: center; }
 .joli-login-icon-prefix { position: absolute; left: 0.75rem; width: 20px; height: 20px; color: var(--text-muted); pointer-events: none; }
 .joli-login-input {
@@ -161,7 +162,7 @@ Usa `AuthContext` (access token en memoria, refresh en cookie HttpOnly) — nunc
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { isAxiosError } from 'axios';
 import { IdCard, Lock, Eye, EyeOff, LogIn, Loader2, AlertCircle } from 'lucide-react';
 import { loginSchema, type LoginFormData } from '../schemas/auth.schema';
@@ -267,8 +268,7 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="joli-login-field">
-            <label htmlFor="login-document" className="joli-login-label">Número de documento</label>
-            <div className="joli-login-input-wrapper">
+            <div className="joli-login-input-wrapper campo-flotante has-icon">
               <IdCard className="joli-login-icon-prefix" aria-hidden="true" />
               <input
                 id="login-document"
@@ -283,6 +283,7 @@ export function LoginPage() {
                 disabled={blocked}
                 {...register('numero_documento')}
               />
+              <label htmlFor="login-document" className="campo-flotante-label">Número de documento</label>
             </div>
             {errors.numero_documento && (
               <span id="login-document-error" className="joli-login-error-text">{errors.numero_documento.message}</span>
@@ -291,20 +292,21 @@ export function LoginPage() {
 
           {!ssoRequired && (
             <div className="joli-login-field">
-              <label htmlFor="login-password" className="joli-login-label">Contraseña</label>
-              <div className="joli-login-input-wrapper">
+              <div className="joli-login-input-wrapper campo-flotante has-icon has-suffix">
                 <Lock className="joli-login-icon-prefix" aria-hidden="true" />
                 <input
                   id="login-password"
                   data-testid="input-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
+                  placeholder=" "
                   className="joli-login-input joli-login-input--suffix"
                   aria-invalid={errors.password ? 'true' : 'false'}
                   aria-describedby={errors.password ? 'login-password-error' : undefined}
                   disabled={blocked}
                   {...register('password')}
                 />
+                <label htmlFor="login-password" className="campo-flotante-label">Contraseña</label>
                 <button
                   type="button"
                   className="joli-login-icon-suffix"
