@@ -47,7 +47,7 @@ Otros: [`config_referencia.env.example`](./config_referencia.env.example) (varia
 Catálogo completo y actualizado: [`../components/README.md`](../components/README.md). Los más usados:
 
 1. **Tokens y tema**: [`variables.css`](../components/variables.css) — claro / oscuro.
-2. **Layout**: [`layout_rules.md`](../components/layout/layout_rules.md), [`navbar.md`](../components/layout/navbar.md) — ancho completo.
+2. **Layout**: [`layout_rules.md`](../components/layout/layout_rules.md), [`top_header.md`](../components/layout/top_header.md) — ancho completo.
 3. **Tablas**: [`data_table.md`](../components/data_table/data_table.md), [`checklist_popover.md`](../components/data_table/checklist_popover.md), [`column_resizer.md`](../components/data_table/column_resizer.md), [`column_visibility.md`](../components/data_table/column_visibility.md).
 4. **Acciones**: [`icon_action_group.md`](../components/button/icon_action_group.md) — barra de 28 px y fila de 26 px.
 5. **KPI**: [`kpi_cards.md`](../components/kpi/kpi_cards.md).

@@ -18,4 +18,4 @@ Este directorio define la vista ejecutiva y operativa principal a la que se acce
 - **Tarjetas KPI**: [`components/kpi/kpi_cards.md`](../../../components/kpi/kpi_cards.md)
 - **Gráficos**: [`components/charts/analytics_charts.md`](../../../components/charts/analytics_charts.md)
 - **Variables Globales**: [`components/variables.css`](../../../components/variables.css)
-- **Top Navbar & Sidebar**: [`components/layout/navbar.md`](../../../components/layout/navbar.md)
+- **Top Navbar & Sidebar**: [`components/layout/top_header.md`](../../../components/layout/top_header.md)

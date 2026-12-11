@@ -145,4 +145,4 @@ export function AppLayout() {
 }
 ```
 
-Componentes: [`navbar.md`](../../../components/layout/navbar.md), [`sidebar.md`](../../../components/layout/sidebar.md), [`user_profile_dropdown.md`](../../../components/layout/user_profile_dropdown.md).
+Componentes: [`top_header.md`](../../../components/layout/top_header.md), [`sidebar.md`](../../../components/layout/sidebar.md), [`user_profile_dropdown.md`](../../../components/layout/user_profile_dropdown.md).

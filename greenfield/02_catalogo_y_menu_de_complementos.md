@@ -353,7 +353,7 @@ Cuando un usuario o desarrollador solicite: *"Quiero crear un complemento"*, *"A
 ### Complemento [19]: Centro de Multi-Notificaciones en TopHeader (`NotificationPopover`)
 - **Archivos a reutilizar**:
   - Componente y estilos: [notification_popover.md](../components/notification/notification_popover.md)
-  - Cabecera: [navbar.md](../components/layout/navbar.md)
+  - Cabecera: [top_header.md](../components/layout/top_header.md)
 - **Preguntas que debe hacer la IA**:
   1. *¿Cuáles pestañas de categorización requiere el popover?* (ej. "Todas", "Operativas", "Seguridad", "Menciones").
   2. *¿Las notificaciones se sincronizan mediante Smart Polling en tiempo real o carga bajo demanda al abrir la campana?*

@@ -286,7 +286,7 @@ Al seleccionar la opción deseada, el sistema ya cuenta con el código **TypeScr
           (elimina encabezados gigantes innecesarios en el cuerpo).
         - Lado Derecho (.topheader-right): Conmutador Noche/Día, campana de notificaciones y badge de perfil.
      -> Cero Sidebar de navegación lateral (máximo aprovechamiento de pantalla).
-     -> Código y CSS listos en: .sdd/components/layout/navbar.md y .sdd/components/layout/layout_rules.md
+     -> Código y CSS listos en: .sdd/components/layout/top_header.md y .sdd/components/layout/layout_rules.md
 
  [2] Layout con Sidebar de Navegación Lateral (Solo si el usuario lo solicita explícitamente)
      -> Estructura: Barra lateral izquierda para ecosistemas multi-módulo con colapso a 76px.

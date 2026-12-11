@@ -15,7 +15,7 @@ Estándar de la envolvente de la aplicación (**App Shell**) que contiene todas 
 
 ## 2. Componentes Vinculados
 
-- Barra superior: [`navbar.md`](../../../components/layout/navbar.md)
+- Barra superior: [`top_header.md`](../../../components/layout/top_header.md)
 - Menú lateral: [`sidebar.md`](../../../components/layout/sidebar.md)
 - Menú de perfil de usuario: [`user_profile_dropdown.md`](../../../components/layout/user_profile_dropdown.md)
 - Contexto de autenticación: [`auth_context.md`](../../../components/context/auth_context.md)

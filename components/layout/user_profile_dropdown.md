@@ -3,7 +3,7 @@
 
 > **Origen:** patrón tomado de vibra y tiendita (menú de perfil del encabezado). Aquí se describe de forma genérica.
 
-`UserProfileDropdown` es el menú de sesión del encabezado ([`navbar.md`](./navbar.md)). Al pulsar el botón de perfil se despliega un panel con la identidad del usuario, su rol, accesos de cuenta y el cierre de sesión, que siempre pasa por [`ConfirmModal`](../modal/confirm_modal.md).
+`UserProfileDropdown` es el menú de sesión del encabezado ([`top_header.md`](./top_header.md)). Al pulsar el botón de perfil se despliega un panel con la identidad del usuario, su rol, accesos de cuenta y el cierre de sesión, que siempre pasa por [`ConfirmModal`](../modal/confirm_modal.md).
 
 ---
 

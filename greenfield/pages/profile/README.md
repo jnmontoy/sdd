@@ -16,4 +16,4 @@ Este directorio define la pantalla de gestión de identidad, credenciales y sesi
 ## 2. Componentes UI Vinculados
 
 - **Inputs y Botones**: [`components/login/input_field.md`](../../../components/login/input_field.md) y [`components/login/button_primary.md`](../../../components/login/button_primary.md)
-- **Top Navbar**: [`components/layout/navbar.md`](../../../components/layout/navbar.md)
+- **Top Navbar**: [`components/layout/top_header.md`](../../../components/layout/top_header.md)

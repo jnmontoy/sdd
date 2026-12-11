@@ -3,7 +3,7 @@
 
 ### Regla de uso: componente opcional
 
-- **Regla:** la barra lateral NO DEBERÍA incluirse por defecto. El layout base es de ancho completo con la barra superior ([`navbar.md`](./navbar.md)); la barra lateral se agrega cuando el usuario la pide o cuando la app tiene muchos módulos (regla práctica: más de 6 destinos de primer nivel).
+- **Regla:** la barra lateral NO DEBERÍA incluirse por defecto. El layout base es de ancho completo con la barra superior ([`top_header.md`](./top_header.md)); la barra lateral se agrega cuando el usuario la pide o cuando la app tiene muchos módulos (regla práctica: más de 6 destinos de primer nivel).
 - **Por qué:** en apps de pocos módulos, una barra lateral fija resta ancho a las tablas sin aportar navegación útil.
 - **Excepciones:** decisión registrada (ADR).
 

@@ -18,7 +18,7 @@
 | Elemento | Evitar (centrado / estrecho) | Usar (ancho completo) |
 | :--- | :--- | :--- |
 | **Contenedor de la vista** | `<div class="container max-w-4xl mx-auto flex flex-col items-center">` | `<div class="page-wrapper-full">` |
-| **Barra superior** ([`navbar.md`](./navbar.md)) | Barra centrada o con márgenes vacíos | 100% del viewport: marca y título a la izquierda, controles de sesión a la derecha. |
+| **Barra superior** ([`top_header.md`](./top_header.md)) | Barra centrada o con márgenes vacíos | 100% del viewport: marca y título a la izquierda, controles de sesión a la derecha. |
 | **Barra de filtros y búsqueda** | Apilada verticalmente o en caja centrada | Barra horizontal continua (`.filter-topbar-full`) con controles en línea ([`expandable_filter_group.md`](../dropdown/expandable_filter_group.md)). |
 | **Tablas** ([`data_table.md`](../data_table/data_table.md)) | Tablas en tarjetas pequeñas con scroll forzado | La tabla usa todo el ancho disponible. |
 | **Tarjetas KPI** | Apiladas en columna o centradas | Rejilla fluida `repeat(auto-fit, minmax(220px, 1fr))`. |

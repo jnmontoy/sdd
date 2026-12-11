@@ -26,7 +26,7 @@ Con **SDD** (*Spec-Driven Development*: desarrollo guiado por especificaciones) 
 | **Restablecer contraseña** | [`login/recovery_form.md`](./login/recovery_form.md) | Solicitud y nueva clave | Solicitud por documento/correo y nueva contraseña | — |
 | **Formulario de login completo** | [`login/login_form.md`](./login/login_form.md) | Ensamblado completo | Pestañas, recordar documento, enlace de recuperación | — |
 | **Plantilla de correo** | [`login/email_recovery_template.md`](./login/email_recovery_template.md) | Correo de recuperación | HTML con estilos en línea compatible con Outlook y Gmail | — |
-| **Barra superior** | [`layout/navbar.md`](./layout/navbar.md) | Cabecera persistente | Título a la izquierda, tema, notificaciones, perfil | — |
+| **Barra superior (TopHeader)** | [`layout/top_header.md`](./layout/top_header.md) | Cabecera persistente | Con barra lateral (marca del mismo ancho que el menú) o sin ella; título como `<h1>`, acciones agrupadas (descarga, tema, notificaciones), perfil con tamaño del texto | pandora |
 | **Reglas de layout** | [`layout/layout_rules.md`](./layout/layout_rules.md) | Distribución de pantallas | Ancho completo; centrado solo en modales y login | — |
 | **Menú de perfil de usuario** | [`layout/user_profile_dropdown.md`](./layout/user_profile_dropdown.md) | Sesión en el TopHeader | Avatar, datos del usuario, rol, Mi perfil, salir con confirmación | vibra, tiendita |
 | **Menú lateral** | [`layout/sidebar.md`](./layout/sidebar.md) | Navegación de módulos | Opcional; por defecto sin sidebar | — |

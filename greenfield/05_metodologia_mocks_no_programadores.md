@@ -89,7 +89,7 @@ Cuando el integrador abre el mockup HTML, cada sección corresponde unívocament
 
 | Bloque en el Mockup HTML | Clase CSS SDD Embebible | Componente React a Reutilizar | Documentación SDD de Referencia |
 | :--- | :--- | :--- | :--- |
-| **Título en TopHeader (Lado Izquierdo)** | `<div class="topheader-left">` con `.topheader-title-box` | `<TopHeader title="..." badge="..." />` *(el título es el `<h1>` de la página; no se repite en el cuerpo)* | [navbar.md](../components/layout/navbar.md) |
+| **Título en TopHeader (Lado Izquierdo)** | `<div class="topheader-left">` con `.topheader-title-box` | `<TopHeader title="..." badge="..." />` *(el título es el `<h1>` de la página; no se repite en el cuerpo)* | [top_header.md](../components/layout/top_header.md) |
 | **Layout Full-Width (Sin Sidebar)** | Layout sin aside lateral | `<MainLayout fullWidth={true}>` *(Sidebar solo si usuario lo pide)* | [sidebar.md](../components/layout/sidebar.md) |
 | **Panel Lateral Derecho (Drawer)** | `<aside class="joli-drawer-container">` | `<RightDrawer />` *(crear y editar; no modales centrados)* | [drawer.md](../components/drawer/drawer.md) |
 | **Acciones Toolbar de Tabla** | `<div class="compact-action-box">` | `<IconActionGroup />` *(Botones de solo icono, sin texto)* | [icon_action_group.md](../components/button/icon_action_group.md) |
