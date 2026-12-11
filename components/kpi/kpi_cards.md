@@ -300,3 +300,82 @@ Los estilos consumen solo tokens de `variables.css`. Los fondos translúcidos se
 ```
 
 > `--kpi-accent` es una variable local del componente (no un color nuevo): solo apunta a un token de `variables.css` según la clase.
+
+---
+
+## 4. Tarjetas a la medida de cada persona (solo panel, 10-dic-2026)
+
+Cada persona acomoda a su gusto las tarjetas del panel: las mueve de sitio y cambia su tamaño. Aplica a **toda fila de
+KPI encima de una tabla** (`KPIRow`, 20 pantallas) y a **toda tarjeta de los Resúmenes** (`TarjetaGrafica` dentro de
+`RejillaTablero`: Resumen de pedidos, de Cartera y de metas). La APK no cambia.
+
+### 4.1 Mover con clic sostenido (sin chocar con el filtro)
+
+Los KPI son además filtros, así que mover y filtrar se distinguen por el tiempo que se sostiene el clic:
+
+| Gesto | Resultado |
+|---|---|
+| Clic corto | Aplica el filtro del KPI, como siempre |
+| Clic sostenido 450 ms (`ESPERA_MOVER_MS`) sin mover el puntero más de 10 px (`TOLERANCIA_PX`) | La tarjeta se levanta y se puede mover |
+| Mover el puntero más de 10 px antes de los 450 ms | Nada: no era un clic sostenido |
+| Escape mientras se mueve | Cancela y deja el orden como estaba |
+
+- **Mientras se mueve**, la tarjeta sigue al puntero semitransparente (opacidad 0,55), por encima de las demás, con
+  borde y sombra en `--brand-primary`. Al pasar sobre otra tarjeta le toma el lugar; al soltar queda ahí.
+- **El clic que llega al soltar se descarta** (captura en `window`), para que mover un KPI no aplique su filtro.
+- **Solo con mouse o lápiz:** en pantalla táctil el toque sostenido sigue siendo para desplazarse.
+- El orden visual se aplica con `order` de CSS, sin volver a montar las tarjetas.
+
+### 4.2 Cambiar el tamaño
+
+**KPI (solo horizontal):**
+- Asa en el borde derecho: reparte el ancho con la tarjeta vecina (pesos `fr` entre `PESO_MIN` 0,35 y `PESO_MAX` 4);
+  las demás no cambian. Siguen todas en una sola fila.
+- El alto no se cambia (se quitó el asa vertical: las filas de KPI deben quedar parejas).
+- Doble clic en el asa: todos los anchos iguales.
+
+**Tarjetas del Resumen (rejilla):**
+- Tres asas: borde derecho (columnas, 1 a 4 = `COLUMNAS_MAX`, nunca más de las que caben en pantalla), borde inferior
+  (filas, 1 a 3 = `FILAS_MAX`) y esquina (ambas).
+- Mientras se arrastra, la tarjeta toma el tamaño del puntero en vivo, semitransparente y encima de las demás; al
+  soltar se ajusta a columnas y filas enteras (`data-col` / `data-fila`).
+- Doble clic en un asa: tamaño de fábrica de esa tarjeta (`ancho` de `TarjetaGrafica`).
+
+Las asas solo se ven al pasar el mouse y no aplican el filtro.
+
+### 4.3 Volver a la vista original
+
+En la barra de cada Resumen (`BarraDashboard`), **a la derecha** (los filtros de mes quedan a la izquierda), el botón
+**«Vista original»** (`RotateCcw`, `btn btn--secondary`, alto 36 px) devuelve el orden y el tamaño de fábrica de las
+tarjetas **y** de los KPI de ese Resumen. Busca dentro del Resumen todo lo que tenga `data-disposicion`, borra lo guardado
+(`restablecerDisposicion(clave)`) y avisa con el evento `pandora-disposicion-restablecida` para que cada fila o rejilla
+se redibuje sin recargar la página.
+
+### 4.4 Dónde se guarda
+
+En el navegador (localStorage), por fila o rejilla:
+
+| Qué | Clave |
+|---|---|
+| Fila de KPI | `pandora_kpi_<ids de los KPI>` (o la `clave` que reciba `KPIRow`) |
+| Rejilla del Resumen | `pandora_resumen_<bandeja>` |
+
+Se guarda `{ orden?, pesos?, tam? }`. Al leerlo se ignoran ids que ya no existen y se agregan al final los nuevos, así que
+un KPI nuevo no rompe la disposición guardada. No viaja entre equipos ni navegadores: es una preferencia de pantalla, no
+de la cuenta.
+
+### 4.5 Dónde está el código
+
+| Archivo (`frontend-admin/src/components/ui/personalizacion/`) | Qué hace |
+|---|---|
+| `disposicion.ts` | Tipos, límites, ordenar por preferencia, mover, repartir pesos, leer/guardar y restablecer |
+| `arrastre.ts` | Seguir el puntero, tarjeta fantasma, tarjeta bajo el puntero, descartar el clic al soltar, `restablecerDentro` |
+| `useMoverConClicSostenido.ts` | Clic sostenido → mover; clic corto → filtro; Escape |
+| `useDisposicion.ts` | Estado guardado por clave; escucha «Vista original» |
+| `useFilaKpi.ts` | Fila de KPI: orden y anchos |
+| `RejillaTablero.tsx`, `contextoRejilla.ts` | Rejilla del Resumen y `useCeldaTablero(id, anchoDefecto)` para cada tarjeta |
+| `AsaTamano.tsx` | Asas `ancho`, `derecha`, `abajo` y `esquina` |
+| `disposicion.test.ts` | Pruebas de la lógica pura |
+
+Estilos en `styles/tarjetas-a-la-medida.css`. Regla que se mantiene: **ninguna tarjeta lleva borde izquierdo de color**
+(el resaltado al mover es borde completo y sombra).

@@ -664,3 +664,12 @@ export const MiniSparkline: React.FC<MiniSparklineProps> = ({
   vertical-align: middle;
 }
 ```
+
+---
+
+### Tarjetas del Resumen a la medida (panel, 10-dic-2026)
+
+En los Resúmenes del panel (pedidos, Cartera y metas) cada tarjeta de gráfica se puede **mover** con clic sostenido y
+**cambiar de tamaño** por columnas y filas, y el botón **«Vista original»** de la barra devuelve todo a como venía. La
+especificación completa (gestos, límites, guardado y código) está en
+[`../kpi/kpi_cards.md` §4](../kpi/kpi_cards.md#4-tarjetas-a-la-medida-de-cada-persona-solo-panel-10-dic-2026).

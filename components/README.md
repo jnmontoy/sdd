@@ -37,7 +37,7 @@ Con **SDD** (*Spec-Driven Development*: desarrollo guiado por especificaciones) 
 | **Encuadre con la rueda** | [`data_table/encuadre_con_rueda.md`](./data_table/encuadre_con_rueda.md) | Tablas con scroll interno dentro de una página con scroll | La rueda mueve primero la página hasta centrar la tabla y luego su interior; margen de gracia; sin cambios en táctil, teclado y Shift | fichas (hallazgos) |
 | **Anchos de columna y alto de fila** | [`data_table/anchos_y_alto_de_fila.md`](./data_table/anchos_y_alto_de_fila.md) | Tablas con celdas de varias líneas | Anchos congelados en píxeles y medidos de nuevo con la caja; `break-word`, nunca `anywhere`; resumen de tres líneas con detalle en el panel; celdas arriba, encabezados abajo | fichas (hallazgos) |
 | **Visibilidad de columnas** | [`data_table/column_visibility.md`](./data_table/column_visibility.md) | Mostrar/ocultar columnas | Casillas con conteo, Todas / Restablecer | — |
-| **Tarjetas KPI** | [`kpi/kpi_cards.md`](./kpi/kpi_cards.md) | Indicadores | KPI clicable como filtro, cajas de icono, esqueletos | bi (cartera) |
+| **Tarjetas KPI** | [`kpi/kpi_cards.md`](./kpi/kpi_cards.md) | Indicadores | KPI clicable como filtro, cajas de icono, esqueletos; en el panel se mueven (clic sostenido) y cambian de ancho | bi (cartera) |
 | **Modal accesible** | [`modal/modal_dialog.md`](./modal/modal_dialog.md) | Diálogos (no CRUD) | Tamaños `sm`–`xl`, foco atrapado | — |
 | **Modal de confirmación** | [`modal/confirm_modal.md`](./modal/confirm_modal.md) | Reemplazo de `confirm()` | Justificación obligatoria, spinner, variante de peligro | — |
 | **Badges de estado** | [`badge/badge_status.md`](./badge/badge_status.md) | Estados y roles | `success`, `danger`, `warning`, `info`, `admin`, `operator` | — |
@@ -64,7 +64,7 @@ Con **SDD** (*Spec-Driven Development*: desarrollo guiado por especificaciones) 
 | **Cargadores y esqueletos** | [`loader/page_loader.md`](./loader/page_loader.md) | Estados de carga | Logo con tres anillos, `TableSkeleton`, `BlockSkeleton` | contenedores, vibra, app_tic |
 | **Tiempo real (polling)** | [`realtime/js_polling_architecture.md`](./realtime/js_polling_architecture.md) | Datos en vivo | `useSmartPolling`: sin solapamiento, cancelación, pausa con pestaña oculta | app_tic, tiendita |
 | **Roles y permisos** | [`roles/roles_admin_sidebar.md`](./roles/roles_admin_sidebar.md) | Administrar permisos | Drawer con matriz por grupos, permisos en `JSONField`, validación en backend | tiendita |
-| **Gráficas** | [`charts/analytics_charts.md`](./charts/analytics_charts.md) | Visualización de datos | Área, barras, dona y minigráfica en SVG | — |
+| **Gráficas** | [`charts/analytics_charts.md`](./charts/analytics_charts.md) | Visualización de datos | Área, barras, dona y minigráfica en SVG; en los Resúmenes del panel se mueven, cambian de tamaño y vuelven a «Vista original» | — |
 | **Escáner facial** | [`biometrics/facial_scanner.md`](./biometrics/facial_scanner.md) | Captura del rostro | Guía ovalada, cambio de cámara, zoom, liberación de cámara | contenedores |
 | **Interruptor (toggle)** | [`toggle/toggle_switch.md`](./toggle/toggle_switch.md) | Activar/desactivar | Tamaños `sm`/`md`, estado de carga | — |
 | **Tarjeta estructurada** | [`card/corporate_card.md`](./card/corporate_card.md) | Contenido con cabecera/cuerpo/pie | Tres secciones, acciones agrupadas | — |
