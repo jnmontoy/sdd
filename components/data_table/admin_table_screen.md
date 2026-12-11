@@ -158,7 +158,7 @@ Cada filtro de la cabecera (en Usuarios: Rol y Estado) es un ítem de [`expandab
 - CSS: caja de 36 px (32 en móvil), `radius-md`, `bg-input`; botones de 36 px (32 en móvil); `.btn-icon-add` en `--brand-primary`; las demás en `--text-secondary` con hover de marca; divisor de 18 px.
 - `RotateCcw` gira con `spin-antihorario` (no `spin`); ver [`bug_lessons.md`](../../memory/learnings/bug_lessons.md).
 - Acciones de un **permiso aparte** (p. ej. «Definición de roles») van como botón con texto `btn btn--secondary` de 36 px a la derecha de la caja, solo si el usuario tiene el permiso.
-- Acciones que traen datos de **otro sistema** (p. ej. «Actualizar usuarios» desde Vibra) no van en la barra: se abren desde el menú lateral con un `ConfirmModal` con barra de progreso ([`confirm_modal.md`](../modal/confirm_modal.md) §props de carga).
+- Acciones que traen datos de **otro sistema** (p. ej. «Actualizar usuarios» desde el sistema de personal) no van en la barra: se abren desde el menú lateral con un `ConfirmModal` con barra de progreso ([`confirm_modal.md`](../modal/confirm_modal.md) §props de carga).
 
 ---
 
