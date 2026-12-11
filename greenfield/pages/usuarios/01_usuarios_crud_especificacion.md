@@ -118,7 +118,7 @@ const usuarioSchema = z.object({
   numero_documento: z.string().regex(/^[0-9]{5,15}$/, 'Entre 5 y 15 dígitos.'),
   first_name: z.string().trim().min(1, 'Obligatorio.').max(150),
   last_name: z.string().trim().min(1, 'Obligatorio.').max(150),
-  email: z.string().email('Correo inválido.'),
+  email: z.email('Correo inválido.'),
   cargo: z.string().max(120).optional(),
   roles: z.array(z.number()).min(1, 'Asigna al menos un rol.'),
 });

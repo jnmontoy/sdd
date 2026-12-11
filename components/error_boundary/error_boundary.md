@@ -20,7 +20,7 @@ Se registra como `errorElement` de las rutas de React Router. Para errores fuera
 
 ```tsx
 import React, { useEffect, useRef } from 'react';
-import { isRouteErrorResponse, useRouteError } from 'react-router-dom';
+import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { AlertCircle, Home, RefreshCw } from 'lucide-react';
 
 const APP = import.meta.env.VITE_APP_SLUG ?? 'app';

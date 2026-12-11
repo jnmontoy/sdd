@@ -80,7 +80,7 @@ export const safeStorage = {
 
 ### 3. Implementación TypeScript de referencia (`src/context/AuthContext.tsx`)
 
-> `AuthProvider` DEBE montarse dentro de `<BrowserRouter>`: al quedar `user = null`, `ProtectedRoute` redirige a `/login` conservando la ruta de origen.
+> `AuthProvider` DEBE montarse dentro del enrutador (`<RouterProvider>` de `react-router/dom` o `<BrowserRouter>` de `react-router`): al quedar `user = null`, `ProtectedRoute` redirige a `/login` conservando la ruta de origen.
 
 ```tsx
 import React, {

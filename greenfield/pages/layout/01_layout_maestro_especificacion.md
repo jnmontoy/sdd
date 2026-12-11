@@ -59,7 +59,7 @@ El layout **no** monta un segundo modal ni su propio listener. **Por qué:** dos
 
 ```tsx
 import { useCallback, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { Navbar } from '../components/layout/Navbar';
 import { Sidebar } from '../components/layout/Sidebar';

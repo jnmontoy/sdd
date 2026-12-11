@@ -270,6 +270,10 @@ DJANGO_SETTINGS_MODULE = config.settings
 addopts = -ra --strict-markers -m "not e2e"
 markers =
     e2e: pruebas de extremo a extremo (requieren la app levantada)
+# pytest-asyncio 1.x: pruebas async sin decorador y un bucle de eventos por prueba (sin esta
+# línea avisa que el alcance por defecto cambiará).
+asyncio_mode = auto
+asyncio_default_fixture_loop_scope = function
 """
 
 CONFTEST_PY = '''"""Fixtures compartidas. Ver .sdd/greenfield/11_protocolo_pruebas_automaticas_y_testing_e2e.md"""
@@ -310,6 +314,10 @@ test-results/
 reporte_endpoints.json
 .DS_Store
 Thumbs.db
+"""
+
+GITATTRIBUTES = """# Scripts que corren en contenedores Linux: siempre LF, aunque el repo se clone en Windows.
+*.sh text eol=lf
 """
 
 BACKEND_DOCKERIGNORE = """__pycache__/
@@ -473,6 +481,7 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
     write(target / ".env", env_content(project_name, slug), overwrite=False)
     write(target / ".env.example", ENV_EXAMPLE)
     write(target / ".gitignore", GITIGNORE, overwrite=False)
+    write(target / ".gitattributes", GITATTRIBUTES, overwrite=False)
     interpreter = "${workspaceFolder}/.venv/Scripts/python.exe" if sys.platform == "win32" \
         else "${workspaceFolder}/.venv/bin/python"
     write(target / ".vscode" / "settings.json",
@@ -486,6 +495,8 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
         venv.create(venv_dir, with_pip=True)
     if install:
         dev_reqs = target / "backend" / "requirements-dev.txt"
+        # El pip que trae venv puede ser viejo y tener vulnerabilidades (pip-audit lo reporta).
+        subprocess.run([str(venv_python), "-m", "pip", "install", "--upgrade", "pip"], check=False)
         result = subprocess.run([str(venv_python), "-m", "pip", "install", "-r", str(dev_reqs)], check=False)
         if result.returncode != 0:
             print(f"   [AVISO] Falló la instalación. Reintente con: {venv_python} -m pip install -r {dev_reqs}")

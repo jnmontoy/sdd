@@ -79,7 +79,7 @@ export const AreaGradientChart: React.FC<AreaGradientChartProps> = ({
   valuePrefix = '',
   valueSuffix = '',
 }) => {
-  const gradientId = useId().replace(/:/g, ''); // ids de React 18 traen ':'; se limpian para usarlos en url(#...)
+  const gradientId = useId().replace(/:/g, ''); // React 19.2+ ya da ids válidos (_r_1_); se conserva por si el id trae ':' o '«»' de versiones previas
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   if (!data || data.length === 0) return null;

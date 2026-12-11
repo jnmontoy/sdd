@@ -161,7 +161,7 @@ Usa `AuthContext` (access token en memoria, refresh en cookie HttpOnly) — nunc
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { isAxiosError } from 'axios';
 import { IdCard, Lock, Eye, EyeOff, LogIn, Loader2, AlertCircle } from 'lucide-react';
 import { loginSchema, type LoginFormData } from '../schemas/auth.schema';

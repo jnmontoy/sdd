@@ -44,7 +44,7 @@ import { ConfirmModal } from '../components/modal/ConfirmModal';
 const schema = z.object({
   general: z.object({
     nombre_aplicacion: z.string().trim().min(3).max(80),
-    correo_contacto: z.string().email('Correo inválido.'),
+    correo_contacto: z.email('Correo inválido.'),
   }),
   seguridad: z.object({
     inactividad_minutos: z.coerce.number().int().min(15).max(120),

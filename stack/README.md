@@ -6,13 +6,15 @@ Plantillas que `init_project.py` copia a cada proyecto nuevo para que nazca con 
 
 ## 1. Arquitectura
 
+Versiones exactas y al día según BP-26; las excepciones de compatibilidad y el porqué están en el [ADR 0002](../memory/adrs/0002_politica_de_versiones_y_actualizacion.md).
+
 | Capa | Tecnología | Documento |
 | :--- | :--- | :--- |
-| Seguridad, usuarios, CRUD | Django 5 + Django REST Framework + SimpleJWT | [`settings_security_template.py`](./settings_security_template.py) |
+| Seguridad, usuarios, CRUD | Django 6.0 + Django REST Framework + SimpleJWT (Python 3.14) | [`settings_security_template.py`](./settings_security_template.py) |
 | Lecturas de alto volumen | FastAPI + Pydantic v2 bajo `/fast` | [`asgi_hybrid_architecture.md`](./asgi_hybrid_architecture.md) |
 | Tareas en segundo plano | Celery + Redis | [`celery_redis_architecture.md`](./celery_redis_architecture.md) |
-| Frontend | React 19 + Vite + TypeScript + Bootstrap 5 + `variables.css` | [`../components/`](../components/README.md) |
-| Datos | PostgreSQL 16 | [`../model/`](../model/README.md) |
+| Frontend | React 19 + Vite 8 + TypeScript 6 + Bootstrap 5 + `variables.css` (Node 26 LTS) | [`../components/`](../components/README.md) |
+| Datos | PostgreSQL 19 | [`../model/`](../model/README.md) |
 
 ---
 
@@ -31,6 +33,7 @@ Plantillas que `init_project.py` copia a cada proyecto nuevo para que nazca con 
 | [`docker-compose.yml`](./docker-compose.yml) | `docker-compose.yml` | Ambiente de **desarrollo** con healthchecks en `db`, `redis` y `backend`. |
 | [`requirements.txt`](./requirements.txt) / [`requirements-dev.txt`](./requirements-dev.txt) | `backend/` | Dependencias de producción, y de pruebas y análisis. |
 | [`package.json`](./package.json) | `frontend/package.json` | React, Vite, Vitest, ESLint (con reglas de hooks y accesibilidad). |
+| [`../.github/dependabot.yml`](../.github/dependabot.yml) | — | Propone cada semana las versiones nuevas de pip, npm y Docker de esta carpeta (BP-26, [ADR 0002](../memory/adrs/0002_politica_de_versiones_y_actualizacion.md)). |
 | [`endpoints_registry_template.json`](./endpoints_registry_template.json) | `backend/config/endpoints_registry.json` | Registro único de endpoints (BP-09). |
 | [`validate_endpoints.py`](./validate_endpoints.py) | `pruebas/validate_endpoints.py` | Prueba de humo HTTP del registro, con código de salida para CI. |
 | [`e2e_testing_guide.md`](./e2e_testing_guide.md) | — | Cómo escribir pruebas de humo y E2E. |
