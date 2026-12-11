@@ -10,7 +10,7 @@ Garantiza que el colaborador nunca quede desorientado, proporcionando explicacio
 ## 1. Código JSX / React 19 Canónico (`ErrorPage.tsx`)
 
 ```tsx
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ShieldAlert, FileQuestion, ArrowLeft, Home } from 'lucide-react';
 
 export interface ErrorPageProps {

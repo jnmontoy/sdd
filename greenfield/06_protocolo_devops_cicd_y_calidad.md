@@ -37,14 +37,14 @@ Configuración de referencia `.pre-commit-config.yaml` (fijar versiones y actual
 ```yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9
+    rev: v0.17.7   # igual a ruff de requirements-dev.txt
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: check-json
@@ -70,7 +70,7 @@ repos:
         pass_filenames: false
 ```
 
-Instalación (dentro del `.venv`, nunca en el Python global). `pre-commit` y `detect-secrets` no vienen en el `requirements-dev.txt` de la plantilla: agregarlos al del proyecto si se adopta este paso.
+Instalación (dentro del `.venv`, nunca en el Python global). `pre-commit` y `detect-secrets` ya vienen en el `requirements-dev.txt` de la plantilla, con versión exacta (BP-26).
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt pre-commit detect-secrets

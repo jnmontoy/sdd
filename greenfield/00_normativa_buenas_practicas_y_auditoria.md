@@ -1,4 +1,4 @@
-# Normativa de buenas prácticas de ingeniería (BP-01 a BP-25)
+# Normativa de buenas prácticas de ingeniería (BP-01 a BP-26)
 
 Esta es la **fuente única** de las buenas prácticas del SDD. Los demás documentos citan el código (por ejemplo, "BP-12") en lugar de copiar la regla.
 
@@ -45,6 +45,7 @@ Cada regla trae su **por qué**. Si el por qué no aplica a su caso, documente l
 | BP-23 | Archivos de tamaño manejable: desacoplar en componentes y funciones | DEBERÍA |
 | BP-24 | Respuestas que no revelan cuentas ni recursos ajenos (anti-enumeración) | DEBE |
 | BP-25 | Sin inyección: los datos externos nunca se ejecutan | DEBE |
+| BP-26 | Dependencias e imágenes en su última versión estable, exacta y compatible | DEBE |
 
 ---
 
@@ -145,7 +146,7 @@ with transaction.atomic():
 
 ---
 
-## 4. Sesión, permisos y proceso (BP-18 a BP-25)
+## 4. Sesión, permisos y proceso (BP-18 a BP-26)
 
 **BP-18. Tokens.**
 - El **access token** (JWT, de vida corta) DEBE vivir solo en memoria (estado del `AuthContext` o del cliente HTTP) y enviarse en `Authorization: Bearer <token>`.
@@ -220,6 +221,17 @@ Complementa BP-04: el límite de tasa frena los intentos en masa, pero no evita 
 
 > **Origen:** auditoría de seguridad por stack (TypeScript, Python, Docker y PostgreSQL) compartida entre equipos de TIC. En Pandora se verificó: las consultas a DataHub y Vibra usan parámetros y no hay `innerHTML`.
 
+**BP-26. Versiones al día: última estable, exacta y compatible.** Las dependencias de Python y npm y las imágenes de Docker del SDD (`stack/`) y de cada proyecto DEBEN estar en su **última versión estable** publicada, escrita **exacta** (`Django==6.0.11`, `"react": "19.3.1"`, `python:3.14.11-slim`) y **compatible** con el resto del stack.
+- **Estable.** NO DEBEN usarse versiones beta, RC, alfa, `dev` ni etiquetas flotantes (`latest`, `lts`, `stable`, `^`, `~`, `>=`): la misma plantilla debe instalar lo mismo hoy y en seis meses.
+- **Compatible.** Si la última versión de un paquete no la soportan otros (por ejemplo, DRF, SimpleJWT, Celery o django-cors-headers frente a Django; Vite, ESLint o sus complementos frente a React o TypeScript), se usa la más reciente compatible y el motivo queda escrito junto a la versión y en un ADR. Se revisa de nuevo en cada actualización.
+- **Al crear un proyecto.** Quien lo crea DEBE verificar primero que el SDD esté al día (fecha «Revisado» de `stack/requirements.txt` del último mes y sin propuestas de Dependabot pendientes); si no, se actualiza el SDD antes de generar.
+- **Con pruebas.** Cada actualización DEBE ir con las pruebas del SDD en verde (`pytest` sobre `pruebas/`, por `.venv`) y con un proyecto generado de prueba que pase `pip-audit` y `npm audit --omit=dev` sin hallazgos altos ni críticos. Procedimiento: [protocolo 12 §Actualización de versiones](./12_protocolo_ciclo_de_vida_sdlc_y_mejora_continua.md#actualizacion-de-versiones).
+- **Automatización.** `.github/dependabot.yml` revisa cada semana pip, npm y Docker en `stack/` y abre una propuesta por actualización; la propuesta se acepta solo tras el procedimiento anterior.
+
+*Por qué:* una plantilla rezagada hereda a todos los proyectos nuevos vulnerabilidades ya corregidas, y cada salto acumulado de versión mayor se vuelve más caro y riesgoso. Fijar la versión exacta hace la instalación repetible; mantenerla al día con revisión semanal reparte el costo en pasos pequeños.
+
+> **Origen:** revisión del 2026-12-11: el SDD fijaba Django 5.1, Python 3.12, Node 20 y PostgreSQL 16 con rangos abiertos, mientras ya existían versiones mayores estables (ADR 0002).
+
 ---
 
 ## 5. Backend: prácticas complementarias
@@ -290,7 +302,7 @@ Estas reglas dan consistencia entre aplicaciones. Son **DEBERÍA**: se pueden de
 Plantillas: [`stack/`](../stack/README.md).
 
 1. Las imágenes de producción DEBEN ejecutarse con un usuario sin privilegios, no `root`.
-2. Las imágenes base DEBERÍAN ser ligeras y estar fijadas a una versión mayor (`python:3.12-slim`, `node:20-alpine`).
+2. Las imágenes base DEBERÍAN ser ligeras y DEBEN estar fijadas a su última versión estable exacta (BP-26): `python:3.14.11-slim`, `node:26.15.0-alpine`, `postgres:19.0-alpine`.
 3. `.dockerignore` DEBE excluir `.git`, `.env`, `node_modules`, `.venv`, `__pycache__` y los logs.
 4. `db`, `redis` y `backend` DEBERÍAN tener `healthcheck`. El backend expone `GET /health/live` y `GET /health/ready`.
 5. Los datos DEBEN vivir en volúmenes con nombre (`postgres_data`, `redis_data`, `media_volume`).
@@ -315,6 +327,7 @@ Plantillas: [`stack/`](../stack/README.md).
 - [ ] Ninguna consulta SQL se arma con texto, ni hay `dangerouslySetInnerHTML`, `innerHTML`, `eval` o `shell=True` con datos externos (BP-25).
 - [ ] Las pruebas pasan: `pytest`, `npm test`, `npm run typecheck`, y `pruebas/validate_endpoints.py` con la app levantada.
 - [ ] `pip-audit` y `npm audit --audit-level=high` sin hallazgos altos ni críticos.
+- [ ] Dependencias e imágenes en su última versión estable, exacta y compatible; sin propuestas de Dependabot pendientes (BP-26).
 - [ ] La interfaz usa tokens y componentes del catálogo, y es accesible por teclado (sección 6).
 - [ ] Los formularios de captura usan la etiqueta flotante y los filtros y buscadores no (6.9).
 - [ ] La pantalla responde en menos de 400 ms (o muestra esqueleto), tiene una acción principal, blancos táctiles de 44 px en móvil y errores que dicen cómo corregir (6.10).

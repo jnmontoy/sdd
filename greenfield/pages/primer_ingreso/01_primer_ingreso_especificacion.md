@@ -25,7 +25,7 @@ La tarjeta se centra en el viewport, igual que la tarjeta de login (excepción p
 
 ```tsx
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -43,7 +43,7 @@ const schema = z
     nueva_password: z.string().min(10, 'Mínimo 10 caracteres.').max(128),
     confirmar: z.string(),
   })
-  .refine((v) => v.nueva_password === v.confirmar, { path: ['confirmar'], message: 'Las contraseñas no coinciden.' });
+  .refine((v) => v.nueva_password === v.confirmar, { path: ['confirmar'], error: 'Las contraseñas no coinciden.' });
 type FormData = z.infer<typeof schema>;
 
 const NIVELES = [

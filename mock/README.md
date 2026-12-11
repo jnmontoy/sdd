@@ -17,7 +17,7 @@ Las palabras **DEBE**, **NO DEBE**, **DEBERÍA** y **PUEDE** se usan con el sent
 > **Datos sensibles**: NO pegues en el chat con la IA ni en el mock datos personales reales (nombres, cédulas, correos, teléfonos), costos, fórmulas, recetas ni cifras financieras no públicas. Usa datos ficticios o anonimizados con la misma forma (por ejemplo `Cliente A`, `1000000001`, `usuario@ejemplo.com`). La responsabilidad por la información que se ingresa recae en quien la ingresa.
 
 ### Dependencias de red de la plantilla
-[`mock_template_with_json.html`](./mock_template_with_json.html) carga Bootstrap 5.3.3, la fuente Inter y los iconos Lucide (versión fijada 0.460.0) desde CDN. La primera apertura necesita internet. Sin red, la página sigue funcionando: la fuente cae a la del sistema, los iconos no se dibujan (los botones conservan su `aria-label`) y se pierden algunas utilidades de Bootstrap. Si el prototipo debe funcionar sin internet, copia esos archivos a `assets/` y cambia los enlaces a rutas relativas.
+[`mock_template_with_json.html`](./mock_template_with_json.html) carga Bootstrap 5.3.9, la fuente Inter y los iconos Lucide (versión fijada 1.90.0) desde CDN. La primera apertura necesita internet. Sin red, la página sigue funcionando: la fuente cae a la del sistema, los iconos no se dibujan (los botones conservan su `aria-label`) y se pierden algunas utilidades de Bootstrap. Si el prototipo debe funcionar sin internet, copia esos archivos a `assets/` y cambia los enlaces a rutas relativas.
 
 ---
 

@@ -71,8 +71,8 @@ const cambioSchema = z
     nueva_password: z.string().min(10, 'Mínimo 10 caracteres.').max(128),
     confirmar: z.string(),
   })
-  .refine((v) => v.nueva_password === v.confirmar, { path: ['confirmar'], message: 'Las contraseñas no coinciden.' })
-  .refine((v) => v.nueva_password !== v.password_actual, { path: ['nueva_password'], message: 'Debe ser distinta de la actual.' });
+  .refine((v) => v.nueva_password === v.confirmar, { path: ['confirmar'], error: 'Las contraseñas no coinciden.' })
+  .refine((v) => v.nueva_password !== v.password_actual, { path: ['nueva_password'], error: 'Debe ser distinta de la actual.' });
 type CambioForm = z.infer<typeof cambioSchema>;
 
 interface Sesion { id: string; dispositivo: string | null; navegador: string; fecha_inicio: string; es_actual: boolean }

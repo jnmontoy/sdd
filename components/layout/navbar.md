@@ -34,7 +34,7 @@ Todas se pueden desviar con pedido explícito del usuario o una decisión regist
 
 ```tsx
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UserProfileDropdown } from './UserProfileDropdown';

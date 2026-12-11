@@ -28,7 +28,7 @@ La barra lateral ofrece navegación entre módulos con filtrado por rol/permiso 
 
 ```tsx
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 

@@ -153,7 +153,7 @@ El formulario NO llama a la API ni maneja tokens directamente: delega en `login(
 ```tsx
 import React, { useState } from 'react';
 import { isAxiosError } from 'axios';
-import { useLocation, useNavigate, type Location } from 'react-router-dom';
+import { useLocation, useNavigate, type Location } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { STORAGE_KEYS, safeStorage } from '../../config/storageKeys';
 

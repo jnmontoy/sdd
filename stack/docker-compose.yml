@@ -21,7 +21,7 @@ x-backend-env: &backend-env
 
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:19.0-alpine   # Versión exacta (BP-26). Cambiar de versión mayor exige migrar los datos (pg_upgrade o volcado).
     container_name: ${APP_SLUG:-app}_db
     restart: unless-stopped
     environment:
@@ -31,7 +31,9 @@ services:
     ports:
       - "127.0.0.1:5432:5432"   # Solo accesible desde el equipo local.
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # Desde PostgreSQL 18 la imagen guarda los datos en /var/lib/postgresql/<versión>/docker:
+      # se monta la carpeta padre. Montar .../data, como en la 16, hace fallar el arranque.
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -39,7 +41,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:8.12.2-alpine
     container_name: ${APP_SLUG:-app}_redis
     restart: unless-stopped
     ports:

@@ -1,5 +1,6 @@
 # Backend Django + FastAPI (ASGI). Construcción en dos etapas; ejecución sin root.
-FROM python:3.12-slim AS builder
+# Imagen con versión exacta (BP-26); Dependabot propone las nuevas. Base Debian 13 (trixie).
+FROM python:3.14.11-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
@@ -10,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.14.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
@@ -24,7 +25,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends libpq5 postgres
 COPY --from=builder /install /usr/local
 COPY --chown=appuser:app . /app
 COPY --chown=appuser:app entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh && mkdir -p /app/media /app/staticfiles && chown -R appuser:app /app/media /app/staticfiles
+# Si el repo se clonó en Windows (core.autocrlf=true) el script llega con CRLF y el contenedor no
+# arranca ("exec /entrypoint.sh: no such file or directory"): se quitan los \r.
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh && mkdir -p /app/media /app/staticfiles && chown -R appuser:app /app/media /app/staticfiles
 
 USER appuser
 EXPOSE 8000

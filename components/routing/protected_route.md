@@ -21,7 +21,7 @@ El componente `ProtectedRoute` intercepta la navegación para que solo usuarios 
 
 ```tsx
 import React from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { PageLoader } from '../ui/PageLoader';
 
