@@ -1,4 +1,4 @@
-# Normativa de buenas prácticas de ingeniería (BP-01 a BP-26)
+# Normativa de buenas prácticas de ingeniería (BP-01 a BP-27)
 
 Esta es la **fuente única** de las buenas prácticas del SDD. Los demás documentos citan el código (por ejemplo, "BP-12") en lugar de copiar la regla.
 
@@ -46,6 +46,7 @@ Cada regla trae su **por qué**. Si el por qué no aplica a su caso, documente l
 | BP-24 | Respuestas que no revelan cuentas ni recursos ajenos (anti-enumeración) | DEBE |
 | BP-25 | Sin inyección: los datos externos nunca se ejecutan | DEBE |
 | BP-26 | Dependencias e imágenes en su última versión estable, exacta y compatible | DEBE |
+| BP-27 | Pruebas a pedido del responsable: se construye sin pruebas nuevas | DEBE |
 
 ---
 
@@ -139,14 +140,14 @@ with transaction.atomic():
 **BP-16. Documentación.** `README.md` y `docs/` DEBERÍAN describir el **estado actual** del sistema: qué hace cada módulo, su alcance, cómo se ejecuta y hacia dónde va la plataforma. El historial de cambios vive en git y en un `CHANGELOG.md` por versión (ver [protocolo 06](./06_protocolo_devops_cicd_y_calidad.md)), no en la documentación funcional.
 *Por qué:* una documentación hecha de bitácoras ("se agregó el campo X") obliga a reconstruir el estado leyendo la historia.
 
-**BP-17. Ubicación de las pruebas.**
+**BP-17. Ubicación de las pruebas.** Cuándo se escriben lo dice BP-27 (solo cuando el responsable las pide); cuando se escriben, van aquí:
 - Backend: `pruebas/unitarias/`, `pruebas/integracion/` y `pruebas/e2e/` en la raíz del proyecto, con `pytest.ini` (`testpaths = pruebas`, `pythonpath = backend`). NO DEBERÍAN crearse pruebas dentro de `backend/`.
 - Frontend: las pruebas de componentes y hooks van junto al archivo (`X.test.tsx`), según la convención de Vite/Vitest.
 *Por qué:* la imagen de producción del backend se construye solo con `backend/` y queda sin código de pruebas, y todas las pruebas de Python se ejecutan con un solo `pytest` desde la raíz. Detalle en el [protocolo 11](./11_protocolo_pruebas_automaticas_y_testing_e2e.md).
 
 ---
 
-## 4. Sesión, permisos y proceso (BP-18 a BP-26)
+## 4. Sesión, permisos y proceso (BP-18 a BP-27)
 
 **BP-18. Tokens.**
 - El **access token** (JWT, de vida corta) DEBE vivir solo en memoria (estado del `AuthContext` o del cliente HTTP) y enviarse en `Authorization: Bearer <token>`.
@@ -203,7 +204,7 @@ Cómo se aplica:
 - **Recursos ajenos.** Pedir un recurso que existe pero no es del usuario (una conversación, un pedido, un archivo) DEBE responder `404`, igual que uno inexistente, no `403`. El `403` se reserva para lo que el usuario ya sabe que existe, como una sección del panel que su rol no tiene.
 - **Usuarios desactivados.** NO DEBEN aparecer a otros usuarios en contactos, buscadores ni listados, y lo compartido con ellos (conversaciones, por ejemplo) deja de mostrarse y responde `404`. Los datos se conservan: si lo reactivan, vuelve a verse.
 - **El detalle va al log.** La causa real (usuario inexistente, cuenta inactiva, recurso ajeno) se registra en el log del servidor con el identificador de correlación (5.1), nunca en la respuesta.
-- **Pruebas.** DEBE haber pruebas de contrato que comparen las respuestas: usuario inexistente frente a contraseña incorrecta (mismo código y mismo cuerpo), y recurso ajeno frente a inexistente (los dos `404`).
+- **Pruebas.** Cuando el responsable pida pruebas del login o de recursos protegidos (BP-27), las primeras DEBERÍAN ser las de contrato que comparan las respuestas: usuario inexistente frente a contraseña incorrecta (mismo código y mismo cuerpo), y recurso ajeno frente a inexistente (los dos `404`).
 
 Complementa BP-04: el límite de tasa frena los intentos en masa, pero no evita que cada intento revele algo; BP-24 evita que lo revele.
 *Por qué:* con una lista de cuentas válidas, el atacante concentra los intentos de contraseña (fuerza bruta y relleno de credenciales filtradas de otros sitios) y arma correos de suplantación creíbles. Es un hallazgo estándar de las guías de autenticación de OWASP (*Authentication Cheat Sheet*, ASVS V2).
@@ -231,6 +232,17 @@ Complementa BP-04: el límite de tasa frena los intentos en masa, pero no evita 
 *Por qué:* una plantilla rezagada hereda a todos los proyectos nuevos vulnerabilidades ya corregidas, y cada salto acumulado de versión mayor se vuelve más caro y riesgoso. Fijar la versión exacta hace la instalación repetible; mantenerla al día con revisión semanal reparte el costo en pasos pequeños.
 
 > **Origen:** revisión del 2026-12-11: el SDD fijaba Django 5.1, Python 3.12, Node 20 y PostgreSQL 16 con rangos abiertos, mientras ya existían versiones mayores estables (ADR 0002).
+
+**BP-27. Pruebas a pedido del responsable.** Los componentes, páginas, hooks, endpoints y modelos se construyen **sin escribir pruebas nuevas**. Las pruebas se escriben después, **solo cuando el responsable del proyecto las pide**, y entonces van donde dice BP-17 y siguen el [protocolo 11](./11_protocolo_pruebas_automaticas_y_testing_e2e.md).
+- **Asistentes de IA.** NO DEBEN agregar archivos de prueba (`X.test.tsx`, `pruebas/**/test_*.py`) ni tareas de prueba por iniciativa propia. Si un cambio toca algo riesgoso (permisos, dinero, datos de otros sistemas, migraciones), lo dicen y ofrecen escribir la prueba; no la escriben sin el sí.
+- **Lo que no cambia.** Las pruebas que ya existen DEBEN seguir pasando: un cambio que rompe una prueba existente se corrige (o se avisa si la prueba quedó desactualizada), nunca se borra la prueba ni se salta con `--no-verify` o `skip`. También siguen obligatorios `tsc`, `eslint`, `ruff` y `makemigrations --check`.
+- **Cobertura.** Se informa (el reporte de `--cov` y `diff-cover`), no bloquea.
+- **Ninguna barrera exige pruebas nuevas.** El generador y los ganchos de los proyectos NO DEBEN rechazar un commit ni avisar porque un componente no tenga prueba.
+
+*Por qué:* el responsable decide cuándo invertir tiempo en pruebas, según la etapa y el valor de cada módulo; escribirlas por defecto alarga cada entrega aunque el módulo todavía cambie mucho.
+*Riesgo asumido:* lo que no tiene prueba no avisa cuando se rompe; el error lo descubre un usuario. Es más grave en autenticación y anti-enumeración (BP-24), permisos (BP-19) y transacciones (BP-12): son los primeros candidatos cuando se pidan pruebas. Decisión y riesgos en el [ADR 0003](../memory/adrs/0003_pruebas_a_pedido_del_responsable.md).
+
+> **Origen:** orden del responsable del 2026-12-11.
 
 ---
 
@@ -325,7 +337,8 @@ Plantillas: [`stack/`](../stack/README.md).
 - [ ] Un 401 termina en el modal de sesión vencida, sin bucles (BP-20).
 - [ ] El login, la recuperación y los recursos ajenos no revelan qué cuentas o registros existen: mismo mensaje, mismo código y mismo tiempo, con pruebas que lo comparan (BP-24).
 - [ ] Ninguna consulta SQL se arma con texto, ni hay `dangerouslySetInnerHTML`, `innerHTML`, `eval` o `shell=True` con datos externos (BP-25).
-- [ ] Las pruebas pasan: `pytest`, `npm test`, `npm run typecheck`, y `pruebas/validate_endpoints.py` con la app levantada.
+- [ ] Las pruebas que existen pasan: `pytest`, `npm test`, `npm run typecheck`, y `pruebas/validate_endpoints.py` con la app levantada. La cobertura se informa, no se exige (BP-27).
+- [ ] No se escribieron pruebas nuevas que el responsable no pidió; si las pidió, están donde dice BP-17 (BP-27).
 - [ ] `pip-audit` y `npm audit --audit-level=high` sin hallazgos altos ni críticos.
 - [ ] Dependencias e imágenes en su última versión estable, exacta y compatible; sin propuestas de Dependabot pendientes (BP-26).
 - [ ] La interfaz usa tokens y componentes del catálogo, y es accesible por teclado (sección 6).
@@ -338,4 +351,4 @@ Plantillas: [`stack/`](../stack/README.md).
 
 ## 9. Reglas para asistentes de IA
 
-Las reglas operativas para agentes (Claude Code, Cursor, Copilot) están resumidas en [`stack/agent_harness/AGENTS.md`](../stack/agent_harness/AGENTS.md), que `init_project.py` copia a cada proyecto. Ese archivo cita estos códigos BP y no los redefine.
+Las reglas operativas para agentes (Claude Code, Cursor, Copilot) están resumidas en [`stack/agent_harness/AGENTS.md`](../stack/agent_harness/AGENTS.md), que `init_project.py` copia a cada proyecto. Ese archivo cita estos códigos BP y no los redefine. La más reciente: el asistente construye componentes, páginas, hooks y endpoints **sin escribir pruebas nuevas**, salvo que el responsable las pida (BP-27); sí corre las que ya existen.

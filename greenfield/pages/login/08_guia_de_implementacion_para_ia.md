@@ -208,4 +208,4 @@ CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 4. NO DEBE dejar secretos con valor por defecto (`JWT_SIGNING_KEY`, `SECRET_KEY`).
 5. Los mensajes al usuario DEBEN estar en español claro.
 6. Todo comando Python DEBE ejecutarse con `.venv` (BP-15).
-7. Las pruebas DEBEN quedar en `pruebas/` (BP-17) y cubrir la matriz de [`07_plan_de_pruebas_y_matriz_qa.md`](./07_plan_de_pruebas_y_matriz_qa.md).
+7. Las pruebas se escriben solo cuando el responsable las pide (BP-27); entonces DEBEN quedar en `pruebas/` (BP-17) y cubrir la matriz de [`07_plan_de_pruebas_y_matriz_qa.md`](./07_plan_de_pruebas_y_matriz_qa.md).

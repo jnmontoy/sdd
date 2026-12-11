@@ -4,4 +4,4 @@
 - Seguridad: no toque secretos (.env); instale paquetes solo dentro de .venv; sin rutas absolutas ni URLs fijas; tokens nunca en localStorage.
 - Backend: transaction.atomic() para escrituras dependientes; select_related/prefetch_related (sin N+1); sin consultas dentro de ciclos; bulk_create/bulk_update para lotes; vistas privadas por defecto; registrar cada endpoint en backend/config/endpoints_registry.json.
 - Frontend: reutilizar componentes del SDD y tokens de variables.css (sin colores fijos); pantallas a todo el ancho; CRUD en drawer derecho; acciones de fila en btn-group con aria-label; rutas desde src/services/endpoints.ts.
-- Pruebas: backend en pruebas/ (pytest), React con Vitest junto al componente, E2E en pruebas/e2e. No dar nada por terminado sin la salida real de las pruebas.
+- Pruebas (BP-27): construir SIN escribir pruebas nuevas; se escriben solo cuando el responsable las pide (backend en pruebas/ con pytest, React con Vitest junto al componente, E2E en pruebas/e2e). Las pruebas que ya existen deben pasar: no dar nada por terminado sin su salida real.

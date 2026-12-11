@@ -2,6 +2,8 @@
 
 Define **qué** se prueba, **dónde** vive cada prueba y qué **puertas de calidad** debe pasar un cambio antes de llegar a producción. Los ejemplos para copiar están en la [guía práctica](../stack/e2e_testing_guide.md).
 
+**Cuándo se escriben (BP-27):** los componentes, páginas, hooks y endpoints se construyen sin pruebas nuevas; las pruebas se escriben cuando el responsable las pide, y entonces siguen este protocolo. Lo que sí aplica siempre: las pruebas que ya existen deben pasar, y `tsc`, `eslint`, `ruff` y `makemigrations --check` bloquean. La cobertura se informa, no bloquea.
+
 Las pruebas reducen el riesgo, pero no garantizan que no haya errores. Cada puerta de este protocolo está asociada a un comando que la verifica, para que no dependa de que alguien la recuerde.
 
 ---
@@ -166,7 +168,7 @@ schemathesis run http://localhost:8000/openapi.json -H "Authorization: Bearer $e
 
 Se corre contra el ambiente de pruebas (nunca producción), con un usuario de pruebas y, por defecto, solo sobre métodos de lectura; las escrituras se incluyen en un ambiente desechable.
 
-### 3.6. Pruebas por propiedades (DEBERÍA en validadores y cargas de archivos)
+### 3.6. Pruebas por propiedades (cuando se pidan pruebas de validadores y cargas de archivos)
 En vez de tres ejemplos escritos a mano, **Hypothesis** genera miles de entradas y comprueba una regla que siempre debe cumplirse. Sirve sobre todo para lo que procesa datos de usuarios: cargas de Excel, normalización de documentos, teléfonos y códigos, cálculos de fechas.
 
 ```python
@@ -189,7 +191,7 @@ Las pruebas que dependen de la fecha DEBEN fijar el reloj (`time-machine`) en ve
 
 ## 4. Pruebas de frontend
 
-- **Vitest + Testing Library:** hooks (`useAuth`, `useSmartPolling`), validaciones Zod y componentes con lógica (filtros, paginador, drawer). Se busca por rol y etiqueta accesible, no por clase CSS.
+- **Vitest + Testing Library:** cuando el responsable pida pruebas de frontend, primero hooks (`useAuth`, `useSmartPolling`), validaciones Zod y componentes con lógica (filtros, paginador, drawer). Se busca por rol y etiqueta accesible, no por clase CSS.
 - **E2E (pytest-playwright):** login, carga de tabla, filtro, apertura y cierre del drawer, confirmación destructiva y sesión vencida. Sin esperas fijas. Ver la [guía práctica](../stack/e2e_testing_guide.md).
 - **Accesibilidad automática:** las E2E de las pantallas principales DEBERÍAN pasar `axe-core` (paquete `axe-playwright-python`) sin infracciones graves. Detecta etiquetas faltantes, contraste insuficiente y botones sin nombre; no reemplaza la prueba con teclado.
 - **Respuestas simuladas en el frontend:** las pruebas de componentes que llaman a la API DEBERÍAN simularla con **MSW** (Mock Service Worker), no con funciones falsas dentro del componente: así se prueba también el cliente HTTP y el manejo de errores (401, 500, red caída).
@@ -205,11 +207,11 @@ Las pruebas que dependen de la fecha DEBEN fijar el reloj (`time-machine`) en ve
 
 | Puerta | Umbral | Comando | Si falla |
 | :--- | :--- | :--- | :--- |
-| Pruebas backend | 100 % aprobadas, en paralelo y en orden aleatorio | `python -m pytest -m "not e2e" -n auto --cov=backend --cov-branch --cov-report=xml` | Se bloquea la integración |
-| Cobertura de lo cambiado | ≥ 80 % de las líneas nuevas o modificadas | `diff-cover coverage.xml --compare-branch=origin/main --fail-under=80` | Se bloquea la integración |
-| Cobertura global | No baja respecto a `main` (referencia ≥ 80 % en servicios y endpoints) | (el reporte de `--cov`) | Se revisa en la integración |
+| Pruebas backend (las que existan) | 100 % aprobadas, en paralelo y en orden aleatorio | `python -m pytest -m "not e2e" -n auto --cov=backend --cov-branch --cov-report=xml` | Se bloquea la integración |
+| Cobertura de lo cambiado | Se informa; referencia 80 % cuando el responsable pidió pruebas del cambio | `diff-cover coverage.xml --compare-branch=origin/main` (sin `--fail-under`) | No bloquea (BP-27) |
+| Cobertura global | Se informa | (el reporte de `--cov`) | No bloquea (BP-27) |
 | Migraciones | Ningún cambio de modelos sin migración | `python manage.py makemigrations --check --dry-run` | Se bloquea la integración |
-| Pruebas frontend y tipos | 100 % aprobadas, sin errores de tipos | `npm run typecheck && npm test` | Se bloquea la integración |
+| Pruebas frontend (las que existan) y tipos | 100 % aprobadas, sin errores de tipos | `npm run typecheck && npm test` (`vitest run --passWithNoTests`) | Se bloquea la integración |
 | Lint y seguridad estática | Sin errores, incluidas las reglas de seguridad | `ruff check backend pruebas` (con las reglas `S`, equivalentes a Bandit) · `npm run lint` | Se bloquea la integración |
 | Tipos en Python | Sin errores nuevos | `mypy backend` con `django-stubs`, o `pyright` | Se revisa en la integración (DEBERÍA) |
 | Contrato de la API | Sin `500` ni respuestas fuera del esquema; sin cambios incompatibles | `schemathesis run …` (3.5) · `oasdiff breaking` ([protocolo 09](./09_protocolo_gobernanza_apis_y_breaking_changes.md)) | Se bloquea el despliegue |
@@ -219,7 +221,7 @@ Las pruebas que dependen de la fecha DEBEN fijar el reloj (`time-machine`) en ve
 
 La cobertura es un indicador, no la meta: un 80 % con aserciones débiles protege menos que un 60 % con buenas pruebas de los casos de la sección 3. La revisión de código verifica que esos casos estén cubiertos.
 
-**Por qué cobertura de lo cambiado y no solo la global:** en un proyecto que ya existe, exigir 80 % global de un día para otro es imposible, y un promedio alto puede esconder un módulo nuevo sin pruebas. Medir las líneas que cada cambio agrega o modifica sube la calidad cambio a cambio. `--cov-branch` cuenta también las ramas de cada `if`, no solo las líneas.
+**Por qué se mide la cobertura de lo cambiado aunque no bloquee:** muestra al responsable qué partes nuevas quedaron sin pruebas, para decidir cuáles pedir. Y cuando las pide, sirve de referencia: en un proyecto que ya existe, exigir 80 % global de un día para otro es imposible, y un promedio alto puede esconder un módulo nuevo sin pruebas. Medir las líneas que cada cambio agrega o modifica sube la calidad cambio a cambio. `--cov-branch` cuenta también las ramas de cada `if`, no solo las líneas.
 
 **Por qué en paralelo y en orden aleatorio:** `pytest-xdist` (`-n auto`) reparte las pruebas entre los núcleos y acorta la suite; `pytest-randomly` cambia el orden en cada corrida y descubre pruebas que solo pasan porque otra dejó datos o ajustes cambiados. Si una prueba falla solo en cierto orden, el error está en la prueba (estado compartido), no en el azar.
 

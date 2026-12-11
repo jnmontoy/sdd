@@ -16,13 +16,13 @@
 - [ ] **2.1** Registrar el endpoint en `backend/config/endpoints_registry.json`.
 - [ ] **2.2** Implementar el esquema Pydantic v2 o el serializador DRF.
 - [ ] **2.3** Implementar la vista (Django `/api/v1/...`) o la ruta (FastAPI `/fast/v1/...`) con autenticación, permisos y manejo de errores sin filtrar detalles internos.
-- [ ] **2.4** Escribir pruebas en `pruebas/integracion/` para el caso feliz y los casos de borde de `design.md`.
+- [ ] **2.4** Solo si el responsable pidió pruebas (BP-27): escribirlas en `pruebas/integracion/` para el caso feliz y los casos de borde de `design.md`.
 
 ## Fase 3: Interfaz
 - [ ] **3.1** Agregar la ruta en `frontend/src/services/endpoints.ts` (sin URLs quemadas en componentes).
 - [ ] **3.2** Ensamblar la vista con componentes de `.sdd/components/`.
 - [ ] **3.3** Conectar drawer y `ConfirmModal` (motivo mínimo 10 caracteres) donde aplique.
-- [ ] **3.4** Escribir pruebas Vitest junto al componente (`*.test.tsx`).
+- [ ] **3.4** Solo si el responsable pidió pruebas (BP-27): Vitest junto al componente (`*.test.tsx`).
 
 ## Fase 4: Verificación y evidencia
 - [ ] **4.1** `.\.venv\Scripts\python.exe -m pytest -m "not e2e"` (usa `pytest.ini` de la raíz) sin fallos.

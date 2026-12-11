@@ -22,7 +22,7 @@ Idioma: respuestas, comentarios y documentación en español.
 
 1. Revise `memory/adrs/` (decisiones vigentes) y `memory/learnings/` (convenciones y errores ya conocidos).
 2. Ajuste el esfuerzo al tamaño del cambio:
-   - **Nivel 1, corrección pequeña:** se hace directamente y se verifica que las pruebas sigan pasando.
+   - **Nivel 1, corrección pequeña:** se hace directamente y se verifica que las pruebas que existen sigan pasando.
    - **Nivel 2, funcionalidad o refactor:** cree `specs/changes/AAAA-MM-DD-nombre/` con `proposal.md`, `design.md`, `tasks.md` y `evidence.md` (plantilla en `specs/changes/_plantilla/`). **Por qué:** deja escrito qué se decidió y con qué evidencia se dio por terminado.
    - **Nivel 3, módulo nuevo:** siga la entrevista guiada del SDD (`greenfield/03`).
 3. Si resuelve un error difícil, regístrelo en `memory/learnings/bug_lessons.md`.
@@ -43,7 +43,15 @@ Idioma: respuestas, comentarios y documentación en español.
 4. Las acciones de fila (2 o más botones) DEBERÍAN agruparse con `btn-group btn-group-sm` y llevar `aria-label`.
 5. Las acciones destructivas DEBEN pedir confirmación; si el negocio exige trazabilidad, también un motivo.
 
-## 5. Verificación antes de dar algo por terminado
+## 5. Pruebas: solo cuando el responsable las pide (BP-27, desde 2026-12-11)
+
+1. Construya componentes, páginas, hooks, endpoints y modelos **sin escribir pruebas nuevas**. NO DEBE crear `X.test.tsx`, `pruebas/**/test_*.py` ni tareas de prueba por iniciativa propia.
+2. Escriba pruebas solo cuando el responsable las pida; entonces van donde dice BP-17 y siguen el protocolo 11.
+3. Si el cambio toca algo riesgoso (permisos, autenticación, dinero, migraciones, datos de otros sistemas), dígalo y ofrezca la prueba; no la escriba sin el sí. **Por qué:** lo que no tiene prueba no avisa cuando se rompe; el responsable decide si vale la pena.
+4. Las pruebas que ya existen DEBEN pasar. Si un cambio rompe una, se corrige el código (o se avisa si la prueba quedó desactualizada); NO DEBE borrarla, marcarla `skip` ni usar `--no-verify`.
+5. La cobertura se informa, no bloquea.
+
+## 6. Verificación antes de dar algo por terminado
 
 Ejecute y pegue la salida real en `evidence.md` (cambios de nivel 2):
 
