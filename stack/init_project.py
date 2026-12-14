@@ -259,15 +259,35 @@ export function writeStorage(key: string, value: string | null): void {
 """
 
 FASTAPI_APP_PY = '''"""App FastAPI montada bajo /fast por config/asgi.py (ver .sdd/stack/asgi_template.py)."""
-from fastapi import FastAPI
+import os
+
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
+from config.fastapi_limites import limitar_por_ip
 from config.healthcheck import router as health_router
+
+DEBUG = os.getenv("DEBUG", "false").strip().lower() in ("1", "true", "yes", "si", "sí")
 
 # Declare siempre el tipo de respuesta (modelo Pydantic o anotación de retorno): FastAPI serializa
 # entonces directamente con Pydantic, que es lo más rápido. No hace falta ORJSONResponse (obsoleto).
-app = FastAPI(title="API de lectura", docs_url="/docs")
+app = FastAPI(
+    title="API de lectura",
+    # BP-05: Swagger, ReDoc y el esquema OpenAPI solo en desarrollo; en producción no se publica
+    # el mapa de la API.
+    docs_url="/docs" if DEBUG else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if DEBUG else None,
+    # BP-04: límite por IP en toda la capa. El límite por usuario se aplica en la dependencia de
+    # autenticación (ver config/fastapi_limites.py).
+    dependencies=[Depends(limitar_por_ip)],
+)
 app.include_router(health_router)  # /health/live y /health/ready
+
+# BP-05, denegar por defecto: los routers de negocio se incluyen con la dependencia de autenticación
+# del proyecto, por ejemplo:
+#   app.include_router(router_agenda, prefix="/v1", dependencies=[Depends(usuario_actual)])
+# y usuario_actual llama a `await limitar_por_usuario(usuario.id)` después de validar el token.
 
 
 class Salud(BaseModel):
@@ -290,7 +310,7 @@ if __name__ == "__main__":
     execute_from_command_line(sys.argv)
 '''
 
-SETTINGS_PY = '''"""Configuración Django mínima. Seguridad en settings_security.py (BP-01..BP-08)."""
+SETTINGS_PY = '''"""Configuración Django mínima. Seguridad en settings_security.py (BP-01..BP-08, BP-30)."""
 import os
 
 from .settings_security import *  # noqa: F401,F403
@@ -311,6 +331,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",  # SECURE_CSP (BP-06)
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -369,11 +390,17 @@ CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/2
 CELERY_TIMEZONE = TIME_ZONE
 '''
 
-URLS_PY = '''from django.contrib import admin
+URLS_PY = '''import os
+
+from django.contrib import admin
 from django.urls import path
 
+# Ruta del panel de administración desde el entorno, no "admin/" fija (BP-05). init_project.py
+# genera una aleatoria en .env; el valor termina en "/".
+ADMIN_URL = os.getenv("DJANGO_ADMIN_URL", "admin/")
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(ADMIN_URL, admin.site.urls),
     # path("api/v1/", include("apps.auth_core.urls")),
 ]
 '''
@@ -443,6 +470,7 @@ GITIGNORE = """.venv/
 __pycache__/
 *.py[cod]
 .env
+.env.prod
 *.log
 node_modules/
 dist/
@@ -481,8 +509,124 @@ playwright-report/
 test-results/
 """
 
+# Lint y formato de Python (BP-32, BP-33; protocolo 06 §2). Ruff se instala con requirements-dev.txt.
+PYPROJECT_TOML = """[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["backend/*/migrations"]
+
+[tool.ruff.lint]
+# E/F: errores y nombres no definidos (F821) · I: orden de imports · B: errores probables
+# S: seguridad (equivalente a Bandit) · BLE: except Exception tragado · C90: complejidad
+# PLR: demasiados argumentos o ramas · UP: sintaxis moderna
+select = ["E", "F", "I", "B", "S", "BLE", "C90", "PLR", "UP"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"pruebas/**" = ["S101", "PLR2004"]   # assert y valores literales son normales en pruebas
+"backend/config/settings*.py" = ["F403", "F405"]
+"""
+
+# ESLint 9 exige este archivo: sin él, `npm run lint` falla (BP-32, normativa 6.12).
+ESLINT_CONFIG_JS = """// ESLint 9, formato plano. Reglas exigidas por BP-32 de la normativa del SDD.
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+
+export default tseslint.config(
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [...tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      // Permite onClick={async () => ...}; sigue avisando promesas mal usadas en condiciones.
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+      'no-empty': ['error', { allowEmptyCatch: false }],
+    },
+  },
+  { files: ['src/**/*.tsx'], ...jsxA11y.flatConfigs.recommended },
+);
+"""
+
+# Ganchos de git (protocolo 06 §2). `language: python` crea un entorno aislado con la versión exacta
+# (BP-26), así funcionan aunque el .venv no esté activado. Instalar: pre-commit install.
+PRECOMMIT_YAML = """repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: ruff check --fix
+        language: python
+        additional_dependencies: ["ruff==0.17.7"]
+        types: [python]
+      - id: ruff-format
+        name: ruff (formato)
+        entry: ruff format
+        language: python
+        additional_dependencies: ["ruff==0.17.7"]
+        types: [python]
+      - id: detect-secrets
+        name: detect-secrets
+        entry: detect-secrets-hook --baseline .secrets.baseline
+        language: python
+        additional_dependencies: ["detect-secrets==1.5.0"]
+        exclude: package-lock\\.json$
+      - id: eslint
+        name: eslint (frontend)
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/.*\\.(ts|tsx)$
+        pass_filenames: false
+"""
+
+# Exportación a CSV sin inyección de fórmulas (BP-25). Única función del proyecto para armar CSV.
+CSV_TS = r"""/**
+ * Exportación a CSV sin inyección de fórmulas (normativa BP-25).
+ * Úsela para todo CSV del proyecto: no copie esta lógica en cada pantalla (BP-33).
+ * Para .xlsx, ver .sdd/components/export/excel_export.md (misma regla).
+ */
+
+/** Un texto que empieza así se ejecuta como fórmula al abrirlo en Excel. */
+const INICIO_PELIGROSO = /^[=+\-@\t\r]/;
+
+export function celdaCsv(valor: unknown): string {
+  if (valor === null || valor === undefined) return '';
+  if (typeof valor === 'number' || typeof valor === 'bigint') return String(valor); // -5 es un número, no una fórmula
+  let texto = valor instanceof Date ? valor.toISOString() : String(valor);
+  if (INICIO_PELIGROSO.test(texto)) texto = `'${texto}`;
+  return /[";\n\r,]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+}
+
+export function filaCsv(valores: readonly unknown[], separador = ';'): string {
+  return valores.map(celdaCsv).join(separador);
+}
+
+/** Genera el contenido completo, con BOM para que Excel respete las tildes. */
+export function generarCsv(
+  encabezados: readonly string[],
+  filas: readonly (readonly unknown[])[],
+  separador = ';',
+): string {
+  const lineas = [filaCsv(encabezados, separador), ...filas.map((fila) => filaCsv(fila, separador))];
+  return '﻿' + lineas.join('\r\n');
+}
+"""
+
 
 def env_content(project_name: str, slug: str) -> str:
+    redis_password = secrets.token_urlsafe(24)  # caracteres seguros para ir dentro de una URL
     return f"""# Variables de entorno — {project_name}
 # Generado con secretos aleatorios. NO versionar este archivo (.gitignore lo excluye).
 APP_NAME="{project_name}"
@@ -501,7 +645,13 @@ POSTGRES_PASSWORD={secrets.token_urlsafe(24)}
 POSTGRES_HOST=db
 POSTGRES_PORT=5432
 
-REDIS_URL=redis://redis:6379/1
+REDIS_PASSWORD={redis_password}
+REDIS_URL=redis://:{redis_password}@redis:6379/1
+
+# Ruta del panel de administración de Django (BP-05): aleatoria, no "admin/".
+DJANGO_ADMIN_URL=gestion-{secrets.token_hex(6)}/
+# IP real del cliente: Uvicorn ya la resuelve (FORWARDED_ALLOW_IPS); DRF no debe volver a leer X-Forwarded-For.
+NUM_PROXIES=0
 
 # Primer administrador (solo desarrollo; ver backend/seed_data.py)
 SEED_ON_START=true
@@ -529,13 +679,44 @@ POSTGRES_USER=
 POSTGRES_PASSWORD=
 POSTGRES_HOST=db
 POSTGRES_PORT=5432
-REDIS_URL=redis://redis:6379/1
+REDIS_PASSWORD=<generar con: python -c "import secrets; print(secrets.token_urlsafe(24))">
+REDIS_URL=redis://:<REDIS_PASSWORD>@redis:6379/1
+DJANGO_ADMIN_URL=<ruta aleatoria terminada en />
+NUM_PROXIES=0
 SEED_ON_START=false
 ADMIN_DEFAULT_LOGIN=
 ADMIN_DEFAULT_PASSWORD=
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 DEFAULT_FROM_EMAIL=
 VITE_API_URL=http://localhost:8000
+"""
+
+# Producción (docker-compose.prod.yml). Copie como .env.prod, fuera de git, y complete en el servidor.
+ENV_PROD_EXAMPLE = """# Variables de PRODUCCIÓN para docker-compose.prod.yml. Copie como .env.prod (no se versiona).
+# Genere cada secreto con: python -c "import secrets; print(secrets.token_urlsafe(50))"
+APP_SLUG=
+SECRET_KEY=
+ALLOWED_HOSTS=<dominio público, p. ej. app.ejemplo.local>
+CORS_ALLOWED_ORIGINS=https://<dominio público>
+CSRF_TRUSTED_ORIGINS=https://<dominio público>
+POSTGRES_DB=
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+DJANGO_ADMIN_URL=<ruta aleatoria terminada en />
+# Red interna de Docker y proxies de confianza (IP real del cliente, BP-04). Si hay un proxy
+# corporativo con TLS delante, agregue su IP separada por coma.
+DOCKER_SUBNET=172.30.10.0/24
+FORWARDED_ALLOW_IPS=172.30.10.0/24
+PUERTO_PUBLICO=8080
+# Vacío = la API va en el mismo origen, detrás del Nginx del frontend (recomendado).
+VITE_API_URL=
+# Si el frontend llama a otro origen, agréguelo aquí además de 'self'.
+CSP_CONNECT_SRC='self'
+# Si la app usa la cámara (escáner, captura facial): camera=(self)
+PERMISSIONS_POLICY=camera=(), microphone=(), geolocation=()
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+DEFAULT_FROM_EMAIL=
 """
 
 
@@ -570,6 +751,7 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
     copy(STACK_DIR / "settings_security_template.py", target / "backend" / "config" / "settings_security.py")
     copy(STACK_DIR / "asgi_template.py", target / "backend" / "config" / "asgi.py")
     copy(STACK_DIR / "healthcheck.py", target / "backend" / "config" / "healthcheck.py")
+    copy(STACK_DIR / "fastapi_limites.py", target / "backend" / "config" / "fastapi_limites.py")
     write(target / "backend" / "config" / "fastapi_app.py", FASTAPI_APP_PY, overwrite=False)
     write(target / "backend" / "manage.py", MANAGE_PY, overwrite=False)
     write(target / "backend" / "config" / "__init__.py", CONFIG_INIT_PY, overwrite=False)
@@ -583,10 +765,14 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
          overwrite=False)
     write(target / "backend" / ".dockerignore", BACKEND_DOCKERIGNORE)
     copy(STACK_DIR / "docker-compose.yml", target / "docker-compose.yml")
+    copy(STACK_DIR / "docker-compose.prod.yml", target / "docker-compose.prod.yml")
 
     print("[4/6] Frontend")
     copy(STACK_DIR / "Dockerfile.frontend", target / "frontend" / "Dockerfile")
+    copy(STACK_DIR / "nginx" / "default.conf.template", target / "frontend" / "nginx" / "default.conf.template")
     write(target / "frontend" / ".dockerignore", FRONTEND_DOCKERIGNORE)
+    write(target / "frontend" / "eslint.config.js", ESLINT_CONFIG_JS, overwrite=False)
+    write(target / "frontend" / "src" / "utils" / "csv.ts", CSV_TS, overwrite=False)
     pkg = (STACK_DIR / "package.json").read_text(encoding="utf-8").replace('"app-frontend"', f'"{slug}-frontend"')
     write(target / "frontend" / "package.json", pkg)
     write(target / "frontend" / "src" / "services" / "endpoints.ts", ENDPOINTS_TS, overwrite=False)
@@ -628,6 +814,9 @@ def scaffold(project_name: str, target: Path, install: bool) -> None:
     # El .env con secretos nunca se sobrescribe: regenerarlo cambiaría claves de una BD existente.
     write(target / ".env", env_content(project_name, slug), overwrite=False)
     write(target / ".env.example", ENV_EXAMPLE)
+    write(target / ".env.prod.example", ENV_PROD_EXAMPLE)
+    write(target / "pyproject.toml", PYPROJECT_TOML, overwrite=False)
+    write(target / ".pre-commit-config.yaml", PRECOMMIT_YAML, overwrite=False)
     write(target / ".gitignore", GITIGNORE, overwrite=False)
     write(target / ".gitattributes", GITATTRIBUTES, overwrite=False)
     interpreter = "${workspaceFolder}/.venv/Scripts/python.exe" if sys.platform == "win32" \
@@ -659,6 +848,11 @@ Siguientes pasos:
   2. docker compose up --build
   3. {venv_python} -m pytest                      # pruebas
   4. {venv_python} pruebas/validate_endpoints.py   # validación HTTP con la app levantada
+  5. Ganchos de calidad (protocolo 06): cd frontend; npm install (genera package-lock.json, que se
+     versiona); luego en la raíz: detect-secrets scan > .secrets.baseline y pre-commit install
+     (ambos desde .venv).
+  Producción: docker-compose.prod.yml con .env.prod (plantilla en .env.prod.example). Nunca con
+  docker-compose.yml, que es solo para desarrollo.
 """)
 
 

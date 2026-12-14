@@ -1,22 +1,39 @@
 # Frontend React + Vite.
 # Etapa "dev": servidor de desarrollo con recarga (la usa docker-compose.yml con target: dev).
-# Etapa final: compila y sirve archivos estáticos con Nginx sin privilegios (producción).
+# Etapa final: compila y sirve archivos estáticos con Nginx sin privilegios (producción,
+# docker-compose.prod.yml).
 # Versiones exactas (BP-26): Node 26 LTS y Nginx de la rama estable (1.30), no la mainline.
 FROM node:26.15.0-alpine AS dev
 WORKDIR /app
 COPY package*.json ./
-# npm ci exige package-lock.json; en un proyecto recién creado aún no existe.
+# Solo en desarrollo se tolera la falta de package-lock.json (proyecto recién creado).
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY . .
 EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host"]
 
-FROM dev AS build
+# Build de producción independiente de la etapa dev: `npm ci` falla si no hay package-lock.json
+# versionado (normativa §7.11), así el build instala exactamente las versiones probadas.
+FROM node:26.15.0-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+# Vacío = la API está en el mismo origen, detrás del Nginx de abajo (recomendado).
+# Nunca poner secretos en variables VITE_: quedan dentro del JavaScript público (BP-01).
+ARG VITE_API_URL=""
+ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine
-# Fallback a index.html para que las rutas de React Router funcionen al recargar.
-RUN printf 'server {\n  listen 8080;\n  root /usr/share/nginx/html;\n  location / { try_files $uri /index.html; }\n}\n' \
-    > /etc/nginx/conf.d/default.conf
+# Valores por defecto de la plantilla de Nginx; docker-compose.prod.yml los ajusta.
+# PERMISSIONS_POLICY: si la app usa la cámara (escáner, captura facial), cambie camera=() por camera=(self).
+ENV BACKEND_UPSTREAM=backend:8000 \
+    DJANGO_ADMIN_URL=admin/ \
+    CSP_CONNECT_SRC="'self'" \
+    PERMISSIONS_POLICY="camera=(), microphone=(), geolocation=()" \
+    NGINX_MAX_BODY_SIZE=10m
+# Cabeceras de seguridad, CSP, proxy al backend y fallback de la SPA (stack/nginx/default.conf.template).
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

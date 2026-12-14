@@ -32,6 +32,12 @@ RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh && mkdir -p /app/
 USER appuser
 EXPOSE 8000
 
+# IP real del cliente (BP-04): con --proxy-headers, Uvicorn solo acepta X-Forwarded-For de las IP o
+# redes listadas aquí y deja la IP del cliente en REMOTE_ADDR (Django) y request.client (FastAPI).
+# Por defecto solo el propio contenedor; docker-compose.prod.yml pone la red interna del proxy.
+# NUNCA "*" si el puerto 8000 es alcanzable sin pasar por el proxy: cualquiera falsificaría su IP.
+ENV FORWARDED_ALLOW_IPS=127.0.0.1
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/health/live || exit 1
 

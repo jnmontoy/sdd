@@ -1,0 +1,61 @@
+# Servidor del frontend y proxy del backend (etapa final de Dockerfile.frontend, producción).
+# Se copia como frontend/nginx/default.conf.template. La imagen nginx-unprivileged reemplaza al
+# arrancar las ${VARIABLES} definidas en el entorno (envsubst) y deja el resultado en
+# /etc/nginx/conf.d/default.conf. Las variables propias de Nginx ($uri, $host...) no se tocan porque
+# no están definidas en el entorno. Valores por defecto: Dockerfile.frontend; en producción,
+# docker-compose.prod.yml.
+
+server_tokens off;
+
+# Esquema original: si un proxy corporativo con TLS va delante, llega en X-Forwarded-Proto; si este
+# Nginx es el borde, es el propio $scheme. Django lo usa para SECURE_SSL_REDIRECT (sin bucles).
+map $http_x_forwarded_proto $esquema_original {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    client_max_body_size ${NGINX_MAX_BODY_SIZE};
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Cabeceras de seguridad (normativa BP-06). Las de Django no cubren el index.html ni los .js
+    # de la SPA. NO usar add_header dentro de los location: Nginx descartaría entonces todas estas.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ${CSP_CONNECT_SRC}; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header Permissions-Policy "${PERMISSIONS_POLICY}" always;
+    # Los navegadores solo la aplican si la página llegó por HTTPS (TLS en este Nginx o delante).
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    # Backend en el mismo origen: Django (/api/ y el panel de administración) y FastAPI (/fast/, /health/).
+    location ~ ^/(api|fast|health)/ {
+        proxy_pass http://${BACKEND_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $esquema_original;
+        proxy_read_timeout 60s;
+    }
+
+    location /${DJANGO_ADMIN_URL} {
+        proxy_pass http://${BACKEND_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $esquema_original;
+    }
+
+    # Archivos con huella en el nombre (Vite): caché larga. `expires` no usa add_header.
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # SPA: las rutas de React Router caen en index.html al recargar.
+    location / {
+        try_files $uri /index.html;
+    }
+}

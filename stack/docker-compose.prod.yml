@@ -1,0 +1,184 @@
+# Orquestación de PRODUCCIÓN (normativa §7). docker-compose.yml es solo para desarrollo.
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# Qué cambia frente a desarrollo:
+#   - DEBUG=false, sin recarga en caliente, sin código montado y sin datos semilla.
+#   - PostgreSQL, Redis y el backend NO publican puertos: solo se llega por el Nginx del frontend.
+#   - Redis con contraseña; contenedores sin privilegios nuevos y con límites de memoria.
+#   - Uvicorn confía en X-Forwarded-For solo desde la red interna (FORWARDED_ALLOW_IPS).
+#
+# TLS: lo termina el proxy corporativo o el balanceador que va delante de este servidor. Agregue su
+# IP a FORWARDED_ALLOW_IPS (separada por coma) para que la IP real del cliente llegue al límite de
+# tasa (BP-04); sin eso, todos los usuarios cuentan como la IP del proxy.
+#
+# Secretos: .env.prod fuera de git (plantilla en .env.prod.example) o el gestor de secretos del servidor.
+#
+# Pendiente (normativa §7.9): la app usa el usuario dueño de PostgreSQL. Lo recomendado es un
+# usuario de aplicación sin privilegios de dueño y otro para las migraciones.
+
+x-seguridad: &seguridad
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  networks: [interna]
+
+x-backend-env: &backend-env
+  DEBUG: "false"
+  SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY}
+  POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Defina REDIS_PASSWORD}@redis:6379/1
+  CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/2
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Defina ALLOWED_HOSTS (dominio público)}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Defina CORS_ALLOWED_ORIGINS}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?Defina CSRF_TRUSTED_ORIGINS}
+  DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:?Defina DJANGO_ADMIN_URL}
+  SEED_ON_START: "false"
+  NUM_PROXIES: "0"   # Uvicorn ya resuelve la IP real (ver settings_security.py)
+  FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.30.10.0/24}
+
+services:
+  db:
+    image: postgres:19.0-alpine
+    container_name: ${APP_SLUG:-app}_db
+    restart: unless-stopped
+    # Sin cap_drop: el arranque de la imagen necesita cambiar dueño de archivos y de usuario.
+    security_opt: ["no-new-privileges:true"]
+    networks: [interna]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: ${DB_MEMORIA:-2g}
+
+  redis:
+    image: redis:8.12.2-alpine
+    container_name: ${APP_SLUG:-app}_redis
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    networks: [interna]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Defina REDIS_PASSWORD}", "--appendonly", "yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEMORIA:-512m}
+
+  backend:
+    <<: *seguridad
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ${APP_SLUG:-app}_backend
+    environment: *backend-env
+    volumes:
+      - media_volume:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: ${BACKEND_MEMORIA:-1g}
+
+  celery-worker:
+    <<: *seguridad
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ${APP_SLUG:-app}_celery_worker
+    entrypoint: []
+    command: celery -A config worker --loglevel=info --concurrency=4
+    environment: *backend-env
+    volumes:
+      - media_volume:/app/media
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: ${CELERY_MEMORIA:-1g}
+
+  celery-beat:
+    <<: *seguridad
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ${APP_SLUG:-app}_celery_beat
+    entrypoint: []
+    command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    environment: *backend-env
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: ${BEAT_MEMORIA:-256m}
+
+  frontend:
+    <<: *seguridad
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile   # etapa final: Nginx sin privilegios
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: ${APP_SLUG:-app}_frontend
+    ports:
+      - "${PUERTO_PUBLICO:-8080}:8080"
+    environment:
+      BACKEND_UPSTREAM: backend:8000
+      DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL}
+      CSP_CONNECT_SRC: ${CSP_CONNECT_SRC:-'self'}
+      PERMISSIONS_POLICY: ${PERMISSIONS_POLICY:-camera=(), microphone=(), geolocation=()}
+      NGINX_MAX_BODY_SIZE: ${NGINX_MAX_BODY_SIZE:-10m}
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: ${FRONTEND_MEMORIA:-256m}
+
+networks:
+  interna:
+    ipam:
+      config:
+        - subnet: ${DOCKER_SUBNET:-172.30.10.0/24}
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_volume:
