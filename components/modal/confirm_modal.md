@@ -20,6 +20,7 @@ Props adicionales de carga, para operaciones largas:
 - `ancho`: `normal` (460 px, por defecto) o `amplio` (560 px, clase `.is-amplio`) para que tres botones del pie quepan en una sola línea.
 - `cancelText=""` oculta Cancelar: sirve para mostrar un resultado con un solo botón «Cerrar».
 - `type`: `danger | success | warning | primary`. Mientras `isLoading` no se puede cerrar.
+- **Doble envío (DEBE, normativa 6.12):** el modal se protege solo. Si `onConfirm` devuelve una promesa, queda ocupado (botones deshabilitados, Escape inactivo) hasta que termine, aunque quien lo usa no pase `isLoading`. `isLoading` sigue sirviendo para operaciones que el padre controla (p. ej. con barra de progreso). `onConfirm` DEBE devolver la promesa de la petición (no lanzarla con `void`) y mostrar su propio aviso de error.
 - Al terminar una operación por lotes, el resultado va en toasts: éxito con el resumen («n nuevos · n actualizados · n sin cambios») y advertencias con hasta 3 detalles + «Y N más.».
 
 ---
@@ -90,6 +91,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   justificationPlaceholder = 'Describa el motivo de esta acción...',
 }) => {
   const [justification, setJustification] = useState('');
+  // Protección propia contra el doble envío (normativa 6.12): si onConfirm devuelve una promesa,
+  // el modal queda ocupado hasta que termine, aunque quien lo usa no pase isLoading.
+  const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // corta el segundo clic aunque React aún no haya repintado
+  const ocupado = isLoading || enviando;
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -102,13 +108,17 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   useModalA11y(dialogRef, {
     isOpen,
     onClose,
-    closeOnEscape: !isLoading,
+    closeOnEscape: !ocupado,
     initialFocusRef: requiresJustification ? textareaRef : cancelBtnRef,
   });
 
-  // Reiniciar la justificación al cerrar
+  // Reiniciar la justificación y el estado de envío al cerrar
   useEffect(() => {
-    if (!isOpen) setJustification('');
+    if (!isOpen) {
+      setJustification('');
+      setEnviando(false);
+      enviandoRef.current = false;
+    }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -119,9 +129,20 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const cancelClassName = emphasizeCancel ? `joli-btn-modal-primary ${type}` : 'joli-btn-modal-secondary';
   const confirmClassName = emphasizeCancel ? 'joli-btn-modal-secondary' : `joli-btn-modal-primary ${type}`;
 
-  const handleConfirmClick = () => {
-    if (!isJustificationValid || isLoading) return;
-    void onConfirm(requiresJustification ? justification.trim() : undefined);
+  const handleConfirmClick = async () => {
+    if (!isJustificationValid || ocupado || enviandoRef.current) return;
+    enviandoRef.current = true;
+    setEnviando(true);
+    try {
+      await onConfirm(requiresJustification ? justification.trim() : undefined);
+    } catch (error: unknown) {
+      // onConfirm DEBE mostrar su propio aviso al usuario; aquí solo se registra para que el
+      // error no quede como promesa rechazada sin manejo (BP-32).
+      console.error('ConfirmModal: la acción confirmada falló', error);
+    } finally {
+      enviandoRef.current = false;
+      setEnviando(false);
+    }
   };
 
   return createPortal(
@@ -133,7 +154,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={messageId}
-        aria-busy={isLoading}
+        aria-busy={ocupado}
         tabIndex={-1}
         data-testid="confirm-modal"
       >
@@ -141,7 +162,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           type="button"
           className="joli-modal-close-icon"
           onClick={onClose}
-          disabled={isLoading}
+          disabled={ocupado}
           aria-label="Cerrar"
         >
           <X size={20} aria-hidden="true" />
@@ -172,7 +193,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               placeholder={justificationPlaceholder}
               value={justification}
               onChange={(e) => setJustification(e.target.value)}
-              disabled={isLoading}
+              disabled={ocupado}
               required
               aria-describedby={counterId}
               aria-invalid={!isJustificationValid}
@@ -188,7 +209,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               ref={cancelBtnRef}
               className={cancelClassName}
               onClick={onClose}
-              disabled={isLoading}
+              disabled={ocupado}
             >
               {cancelText}
             </button>
@@ -196,10 +217,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             className={confirmClassName}
-            onClick={handleConfirmClick}
-            disabled={!isJustificationValid || isLoading}
+            onClick={() => void handleConfirmClick()}
+            disabled={!isJustificationValid || ocupado}
           >
-            {isLoading ? (
+            {ocupado ? (
               <>
                 <Loader2 size={16} className="joli-spin me-2" aria-hidden="true" />
                 <span>Procesando...</span>

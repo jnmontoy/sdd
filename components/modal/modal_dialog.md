@@ -38,6 +38,26 @@ const FOCUSABLE =
 /** Pila de diálogos abiertos: solo el último atiende el teclado. */
 const openStack: symbol[] = [];
 
+/** Bloqueo de scroll compartido (normativa 6.12): se guarda el overflow original una sola vez,
+ *  al pasar de 0 a 1 diálogo, y se restaura solo al volver a 0. Guardarlo por diálogo deja la
+ *  página sin scroll cuando se cierran dos diálogos apilados a la vez (las limpiezas corren en
+ *  orden de árbol y el último restaura 'hidden'). */
+let scrollLocks = 0;
+let overflowBeforeLock = '';
+
+function lockBodyScroll(): void {
+  if (scrollLocks === 0) {
+    overflowBeforeLock = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  scrollLocks += 1;
+}
+
+function unlockBodyScroll(): void {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks === 0) document.body.style.overflow = overflowBeforeLock;
+}
+
 export interface ModalA11yOptions {
   isOpen: boolean;
   onClose?: () => void;
@@ -68,8 +88,7 @@ export function useModalA11y<T extends HTMLElement>(
     const id = Symbol('modal');
     openStack.push(id);
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    if (lockScroll) document.body.style.overflow = 'hidden';
+    if (lockScroll) lockBodyScroll();
 
     const getFocusables = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
     (initialFocusRef?.current ?? getFocusables()[0] ?? container).focus();
@@ -110,7 +129,7 @@ export function useModalA11y<T extends HTMLElement>(
       document.removeEventListener('keydown', onKeyDown);
       const index = openStack.indexOf(id);
       if (index !== -1) openStack.splice(index, 1);
-      if (lockScroll) document.body.style.overflow = previousOverflow;
+      if (lockScroll) unlockBodyScroll();
       previouslyFocused?.focus(); // devolver el foco al disparador
     };
     // Solo depende de isOpen: abrir/cerrar es lo único que reinicia el ciclo de foco.

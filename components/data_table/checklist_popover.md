@@ -1,4 +1,4 @@
-﻿# Componente UI: Filtro de Columnas Tipo Excel (`ChecklistPopover`)
+# Componente UI: Filtro de Columnas Tipo Excel (`ChecklistPopover`)
 ## Spec-Driven Development (SDD)
 
 > **Origen:** patrón tomado de bi (módulo de cartera). Aquí se describe de forma genérica.
@@ -27,6 +27,7 @@ El **Checklist Popover** es el filtro avanzado por columna de [`DataTable`](./da
 5. **Botón "Solo":** deja seleccionado únicamente ese valor. Visible al pasar el cursor **o al enfocar la fila con teclado**.
 6. **Acciones:** "Limpiar" (quita el filtro de la columna), "Cancelar" y "Aplicar". `Escape` cierra sin aplicar.
 7. **Atajo "Solo vacíos":** si la columna declara `emptyValues` (valores que cuentan como vacíos, p. ej. `«Sin ATC»` en Vendedor SAP) o tiene el valor en blanco, junto a «(Seleccionar todo)» aparece el botón «Solo vacíos» que deja marcados únicamente esos valores. Sirve para filtrar las filas sin dato sin buscarlas en la lista.
+8. **Agrupación jerárquica para fechas (`dataType === 'date'`):** cuando la columna es de tipo fecha (`YYYY-MM-DD`), los valores se agrupan en árbol **Año → Mes (en español) → Día** (igual que Microsoft Excel), con botón expandir/contraer en cada año y mes, casilla tri-estado para marcar o desmarcar todo el grupo, conteo acumulado y búsqueda por año, nombre del mes o día (auto-expandiendo las coincidencias). Los valores vacíos o no válidos permanecen al final.
 
 ### Origen de los valores (importante con paginación en servidor)
 
@@ -530,6 +531,48 @@ La posición la da el contenedor `.th-filter-popover-container` de `DataTable`; 
 .joli-excel-popover button:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;
+}
+
+.joli-popover-tree-group {
+  list-style: none;
+}
+
+.joli-popover-tree-sub {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.joli-popover-tree-row {
+  gap: 4px;
+}
+
+.joli-popover-tree-month {
+  padding-left: 26px;
+}
+
+.joli-popover-tree-day {
+  padding-left: 48px;
+}
+
+.joli-popover-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.joli-popover-expand-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 @keyframes joliPopoverFadeIn {

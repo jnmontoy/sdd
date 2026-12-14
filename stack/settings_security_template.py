@@ -2,15 +2,18 @@
 Plantilla de configuración de seguridad para Django (se copia como `backend/config/settings_security.py`
 y se importa desde settings.py: `from .settings_security import *`).
 
-Implementa BP-01 a BP-08 de greenfield/00_normativa_buenas_practicas_y_auditoria.md.
+Implementa BP-01 a BP-08 y BP-30 de greenfield/00_normativa_buenas_practicas_y_auditoria.md.
 Todo valor sensible o dependiente del ambiente se lee de variables de entorno.
 """
+import logging
 import os
+import re
 import secrets
 from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Ejecución local (manage.py, pytest): carga <raíz>/.env. No pisa variables ya definidas, así que en
 # Docker/CI mandan las del entorno.
@@ -85,6 +88,11 @@ REST_FRAMEWORK = {
         "auth_login": os.getenv("THROTTLE_LOGIN", "5/minute"),
         "auth_recovery": os.getenv("THROTTLE_RECOVERY", "3/minute"),
     },
+    # IP real del cliente (BP-04). Uvicorn ya la resuelve con --proxy-headers y FORWARDED_ALLOW_IPS
+    # (solo acepta X-Forwarded-For del proxy de confianza) y la deja en REMOTE_ADDR. Con 0, DRF usa
+    # REMOTE_ADDR. NO dejar None (el valor por defecto de DRF): con None, DRF identifica al cliente
+    # por el X-Forwarded-For completo, que el cliente puede inventar para saltarse el límite.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
 }
 
 # Access token corto (vive en memoria del navegador); refresh rotado y en lista negra al usarse.
@@ -111,6 +119,24 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 # SECURE_BROWSER_XSS_FILTER se eliminó: Django 4.0 lo retiró y los navegadores ya no usan X-XSS-Protection.
+
+# Política de contenido (CSP) nativa de Django 6.0: requiere
+# "django.middleware.csp.ContentSecurityPolicyMiddleware" en MIDDLEWARE (el generador ya lo pone).
+# Cubre las respuestas de Django (API y panel de administración). La SPA la recibe de Nginx
+# (stack/nginx/default.conf.template). Si el panel de administración necesitara algo más, se agrega
+# aquí con su razón; NO se agregan 'unsafe-inline' ni 'unsafe-eval' a script-src.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF, "data:"],
+    "connect-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -142,3 +168,43 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
+
+# --- BP-30. Logs sin datos sensibles ----------------------------------------------------------
+class FiltroDatosSensibles(logging.Filter):
+    """Oculta contraseñas, tokens y cabeceras de autorización antes de escribir el log (BP-30).
+
+    Es una red de seguridad, no un permiso para registrar datos sensibles: el código no DEBE
+    pasarlos al log. Los documentos y correos se enmascaran donde se registran.
+    """
+
+    _PATRONES = (
+        # Primero el token Bearer completo; después las parejas nombre=valor.
+        (re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+"), "Bearer ***"),
+        # "password": "x", password=x, 'token': 'x', refresh=x, secret=x, clave=x...
+        (re.compile(r"""(?i)(["']?(?:password|contrase(?:ñ|n)a|clave|passwd|secret|token|access|refresh"""
+                    r"""|authorization|api[_-]?key|cookie)["']?\s*[:=]\s*)(["']?)[^"',;\s}]+"""),
+         r"\1\2***"),
+    )
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            mensaje = record.getMessage()
+        except (TypeError, ValueError):
+            return True  # mensaje mal formado: se deja pasar tal cual antes que perder el registro
+        for patron, reemplazo in self._PATRONES:
+            mensaje = patron.sub(reemplazo, mensaje)
+        record.msg, record.args = mensaje, ()
+        return True
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"datos_sensibles": {"()": FiltroDatosSensibles}},
+    "formatters": {"simple": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "filters": ["datos_sensibles"], "formatter": "simple"},
+    },
+    "root": {"handlers": ["console"], "level": os.getenv("LOG_LEVEL", "INFO")},
+}

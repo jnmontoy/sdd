@@ -1,4 +1,4 @@
-# Normativa de buenas prácticas de ingeniería (BP-01 a BP-27)
+# Normativa de buenas prácticas de ingeniería (BP-01 a BP-33)
 
 Esta es la **fuente única** de las buenas prácticas del SDD. Los demás documentos citan el código (por ejemplo, "BP-12") en lugar de copiar la regla.
 
@@ -47,6 +47,12 @@ Cada regla trae su **por qué**. Si el por qué no aplica a su caso, documente l
 | BP-25 | Sin inyección: los datos externos nunca se ejecutan | DEBE |
 | BP-26 | Dependencias e imágenes en su última versión estable, exacta y compatible | DEBE |
 | BP-27 | Pruebas a pedido del responsable: se construye sin pruebas nuevas | DEBE |
+| BP-28 | Autorización por objeto y sin asignación masiva | DEBE |
+| BP-29 | Llamadas a sistemas externos seguras y acotadas | DEBE |
+| BP-30 | Registro de eventos y datos personales protegidos | DEBE |
+| BP-31 | La integridad la garantiza la base de datos; escrituras repetibles | DEBE |
+| BP-32 | Ningún error se traga; tipos estrictos | DEBE |
+| BP-33 | Diseño del código: reglas en un solo lugar, sin duplicados ni restos | DEBERÍA |
 
 ---
 
@@ -55,7 +61,8 @@ Cada regla trae su **por qué**. Si el por qué no aplica a su caso, documente l
 Implementación de referencia: [`stack/settings_security_template.py`](../stack/settings_security_template.py).
 
 **BP-01. Secretos y `DEBUG`.** `DEBUG` NO DEBE estar activo en producción. Los secretos (`SECRET_KEY`, credenciales de BD, claves de API) NO DEBEN estar en el código ni en archivos versionados: se leen de variables de entorno. Con `DEBUG=False`, si falta `SECRET_KEY` la aplicación DEBE negarse a arrancar.
-*Por qué:* `DEBUG=True` muestra trazas con variables y configuración; un secreto en git queda en el historial aunque se borre después.
+- **Variables del frontend.** Todo lo que empieza por `VITE_` (o el prefijo público del empaquetador) queda escrito en el JavaScript que descarga el navegador: NO DEBE llevar secretos, claves de API privadas ni credenciales. Lo que requiere secreto se resuelve en el backend.
+*Por qué:* `DEBUG=True` muestra trazas con variables y configuración; un secreto en git queda en el historial aunque se borre después, y uno en el paquete del frontend lo lee cualquier visitante.
 
 **BP-02. Hosts permitidos.** `ALLOWED_HOSTS` NO DEBE contener `'*'` en producción; se lee de la variable de entorno como lista explícita.
 *Por qué:* evita ataques de cabecera `Host` (envenenamiento de enlaces de restablecimiento y de caché).
@@ -64,18 +71,26 @@ Implementación de referencia: [`stack/settings_security_template.py`](../stack/
 *Por qué:* con CORS abierto y cookies, cualquier sitio puede hacer peticiones autenticadas en nombre del usuario.
 
 **BP-04. Limitación de tasa.** El login, el restablecimiento de contraseña y las APIs DEBEN tener límites de peticiones respaldados en Redis, compartidos entre procesos, y responder `429` con `Retry-After`. Valores iniciales sugeridos y configurables: login 5/min, recuperación 3/min, anónimos 30/min, autenticados 120/min.
+- **Cada API, no solo una.** Si el proyecto expone más de una capa (Django y FastAPI en la arquitectura híbrida), cada una DEBE tener su límite, con los mismos contadores en Redis. Una capa sin límite deja abierta la descarga masiva con un token robado.
+- **IP real del cliente.** Detrás de un proxy, la IP DEBE tomarse de `X-Forwarded-For` **solo** cuando la petición viene del proxy de confianza (`--forwarded-allow-ips` en Uvicorn con la IP o red del proxy, `NUM_PROXIES` en DRF). Sin eso, todos los usuarios comparten el contador del proxy y el límite bloquea a todos; confiando en cualquier origen, la IP se falsifica y el límite no sirve.
 *Por qué:* frena la fuerza bruta y el abuso. Si el contador vive en la memoria de un proceso, cada réplica tiene el suyo y el límite real se multiplica.
 
 **BP-05. Denegar por defecto.** Todo endpoint DEBE requerir autenticación salvo que se declare público de forma explícita (login, refresh, restablecimiento, `/health/*`). En DRF: `IsAuthenticated` como permiso por defecto. En FastAPI: routers con `dependencies=[Depends(usuario_actual)]`.
-*Por qué:* un endpoint nuevo que se olvida de proteger queda cerrado, no abierto.
+- **Documentación de la API.** En producción, Swagger, ReDoc y el esquema OpenAPI (`docs_url`, `redoc_url`, `openapi_url` de FastAPI; vistas de esquema de DRF) DEBEN estar apagados o detrás de autenticación de administrador.
+- **Panel de administración.** El admin de Django DEBERÍA ir en una ruta configurable por variable de entorno (no `admin/` fija) y solo para personal autorizado (BP-19, doble factor).
+*Por qué:* un endpoint nuevo que se olvida de proteger queda cerrado, no abierto; y el mapa completo de la API no se le entrega a quien la quiera atacar.
 
 **BP-06. Cabeceras y cookies.** DEBE enviarse `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` y HSTS en producción. Las cookies de sesión y de refresh DEBEN ser `HttpOnly`, `Secure` (en HTTPS) y `SameSite=Lax` o `Strict`. La cookie `csrftoken` NO es `HttpOnly`, porque la SPA debe leerla para enviar `X-CSRFToken`. `SECURE_BROWSER_XSS_FILTER` no se usa: Django lo retiró y los navegadores ignoran esa cabecera.
-*Por qué:* evita el clickjacking y la interpretación errónea de tipos de archivo, y que JavaScript lea las credenciales.
+- **Política de contenido (CSP).** DEBE enviarse `Content-Security-Policy` sin `unsafe-inline` ni `unsafe-eval` para scripts, junto con `Permissions-Policy` (cámara, micrófono y ubicación apagados salvo que la app los use).
+- **También en el servidor de archivos estáticos.** Las cabeceras de Django no cubren el `index.html` ni los `.js` que entrega Nginx: el servidor del frontend (o el proxy) DEBE enviar CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS y `server_tokens off`.
+*Por qué:* evita el clickjacking y la interpretación errónea de tipos de archivo, y que JavaScript lea las credenciales. La CSP es la barrera que queda si un script logra inyectarse: le impide cargar código ajeno y leer el token en memoria.
 
 **BP-07. Rutas y URLs.** El código NO DEBE contener rutas absolutas de disco (`C:\...`, `/home/...`) ni URLs fijas de servidores. Backend: `BASE_DIR / "media"`. Frontend: base desde `VITE_API_URL` y rutas desde `ENDPOINTS`.
 *Por qué:* el mismo código debe correr en cualquier equipo, contenedor y ambiente.
 
 **BP-08. Archivos subidos.** Los archivos subidos DEBERÍAN guardarse bajo `MEDIA_ROOT = BASE_DIR / "media"` (`backend/media/` con `.gitkeep`) y montarse como volumen en Docker. Los archivos sensibles (firmas, documentos de identidad) NO DEBEN servirse por URL pública adivinable: se entregan por una vista que verifica permisos. Ver [`model/archivos/`](../model/archivos/spec_model_archivos_media.md).
+- **Validación en el backend por contenido.** El tipo de archivo DEBE verificarse por su contenido (firma de bytes), no por la extensión ni por el tipo que declara el navegador, junto con un tamaño máximo. El nombre con que se guarda lo genera el servidor; el nombre original solo se muestra.
+*Por qué:* la extensión y el tipo declarado los controla quien sube el archivo; un ejecutable o un HTML renombrado como imagen pasa cualquier validación que solo mire eso.
 
 **BP-09. Endpoints centralizados.** Las vistas de React NO DEBERÍAN escribir rutas HTTP: las importan de `frontend/src/services/endpoints.ts`. Cada endpoint se declara también en `backend/config/endpoints_registry.json`, que usa el [validador](../stack/validate_endpoints.py).
 *Por qué:* un cambio de ruta se hace en un solo lugar y la validación automática sabe qué probar.
@@ -90,6 +105,8 @@ Implementación de referencia: [`stack/settings_security_template.py`](../stack/
 **BP-11. Cruces de colecciones y consultas en ciclos.**
 - NO DEBE ejecutarse una consulta a la BD ni una llamada HTTP dentro de un ciclo que recorre datos (el problema N+1). DEBE precargarse en lote (`filter(id__in=...)`, `select_related`, `prefetch_related`).
 - NO DEBERÍA cruzarse dos colecciones con ciclos anidados cuando su tamaño depende de los datos. Se indexa una en un diccionario (`dict`/`defaultdict`) y el costo baja de O(N×M) a O(N+M), o se resuelve en SQL (`JOIN`, `annotate`).
+- NO DEBERÍA repetirse en una misma petición la misma consulta. El caso típico es la autorización: usuario, permisos y «es administrador» se resuelven en **una** consulta al autenticar, se guardan en el objeto de la petición (`request`, o el usuario del token en FastAPI) y las vistas los reutilizan. Pesa más en los endpoints que se consultan por sondeo cada pocos segundos.
+- Las llamadas a otro sistema que se paginan (SAP Service Layer, APIs REST) DEBERÍAN pedir páginas grandes (100 a 500 registros, o las que el sistema permita) y no de a pocos; si la sincronización usa un candado con vencimiento, se renueva en cada lote para que no venza a mitad del proceso.
 - *Excepción:* ciclos anidados sobre conjuntos pequeños y de tamaño fijo (por ejemplo 7 días × 3 turnos) son legibles y no tienen costo apreciable.
 *Por qué:* con 1 000 clientes y 10 000 facturas, el cruce anidado hace 10 millones de comparaciones; el indexado, 11 000.
 
@@ -147,7 +164,7 @@ with transaction.atomic():
 
 ---
 
-## 4. Sesión, permisos y proceso (BP-18 a BP-27)
+## 4. Sesión, permisos, proceso y diseño del código (BP-18 a BP-33)
 
 **BP-18. Tokens.**
 - El **access token** (JWT, de vida corta) DEBE vivir solo en memoria (estado del `AuthContext` o del cliente HTTP) y enviarse en `Authorization: Bearer <token>`.
@@ -163,6 +180,8 @@ with transaction.atomic():
 - Las decisiones de acceso NO DEBEN depender de nombres de rol escritos en el código (`if rol == "Admin"`); DEBEN depender de claves de permiso (`ventas.ver`, `usuarios.editar`).
 - Los roles DEBERÍAN estar en una tabla propia (`Rol`, con sus permisos) relacionada con usuarios por muchos a muchos. El backend expone los permisos efectivos en `GET /api/v1/mis-permisos/` y el frontend protege rutas y botones por clave de permiso.
 - Un cambio de permisos DEBERÍA reflejarse sin obligar a cerrar sesión: el `AuthContext` vuelve a consultar los permisos.
+- Los roles con privilegios (administración de usuarios, permisos, panel de Django) DEBERÍAN exigir doble factor (MFA), idealmente por el inicio de sesión único (SSO) corporativo. Un login de administrador con contraseña local sin segundo factor se registra como excepción en un ADR.
+- Revisión: buscar en el código nombres de rol literales (`"ADMIN"`, `"Admin"`, `ADMIN_ROLES`) en el backend y en el frontend; cada coincidencia que decida un acceso es un hallazgo.
 - Modelo: [`model/roles/`](../model/roles/spec_model_roles_permisos.md).
 *Por qué:* agregar un rol o mover un permiso se vuelve un cambio de datos, no de código.
 
@@ -200,6 +219,7 @@ Cómo se aplica:
 **BP-24. Respuestas que no revelan cuentas ni recursos ajenos (anti-enumeración).** La *enumeración* es averiguar qué usuarios o registros existen comparando las respuestas del sistema: un mensaje distinto, otro código HTTP o una respuesta más rápida bastan para saber que una cédula, un correo o un id existen. Ninguna respuesta DEBE permitirlo.
 - **Inicio de sesión.** Usuario inexistente y contraseña incorrecta DEBEN responder igual: mismo código (`401`) y mismo mensaje (por ejemplo, «El documento o la contraseña no son correctos.»). El estado de la cuenta (inactiva, bloqueada, cambio de clave obligatorio) solo se informa **después** de validar la contraseña.
 - **Mismo tiempo de respuesta.** Si el usuario no existe, el backend DEBE verificar la contraseña contra un hash ficticio del mismo algoritmo y costo (en Django, uno generado una vez con `make_password` y guardado en memoria). Responder al instante cuando el usuario no existe delata lo mismo que el mensaje.
+- **Cuentas bloqueadas.** Si el bloqueo por intentos se guarda en la base de datos (además de Redis), la respuesta para una cuenta bloqueada DEBE calcular igual el hash y ser indistinguible de la de un documento inexistente que también acumula intentos. Si no, al vaciarse Redis solo las cuentas reales siguen bloqueadas y eso delata cuáles existen.
 - **Recuperación de contraseña y formularios públicos.** DEBEN responder siempre el mismo mensaje («Si los datos están registrados, recibirás un correo con las instrucciones.»), exista o no la cuenta. El envío del correo va en segundo plano, para que el tiempo tampoco cambie. Un formulario público de registro NO DEBE decir «ese correo ya está registrado»: se avisa por correo al dueño de la cuenta.
 - **Recursos ajenos.** Pedir un recurso que existe pero no es del usuario (una conversación, un pedido, un archivo) DEBE responder `404`, igual que uno inexistente, no `403`. El `403` se reserva para lo que el usuario ya sabe que existe, como una sección del panel que su rol no tiene.
 - **Usuarios desactivados.** NO DEBEN aparecer a otros usuarios en contactos, buscadores ni listados, y lo compartido con ellos (conversaciones, por ejemplo) deja de mostrarse y responde `404`. Los datos se conservan: si lo reactivan, vuelve a verse.
@@ -216,7 +236,8 @@ Complementa BP-04: el límite de tasa frena los intentos en masa, pero no evita 
 - **Nombres de tabla o columna.** No se pueden parametrizar: si dependen de una opción del usuario (por ejemplo, el orden de una tabla), DEBEN salir de una lista cerrada en el código (`ORDEN = {"nombre": "u.nombre", "fecha": "u.creado"}`), nunca del texto recibido.
 - **HTML.** El frontend NO DEBE insertar texto externo como HTML (`dangerouslySetInnerHTML`, `innerHTML`, `v-html`). Si un contenido enriquecido lo exige, se limpia antes con DOMPurify. React escapa el texto por defecto: basta con no saltarse esa protección.
 - **Comandos y código.** NO DEBEN usarse `eval`, `exec`, `new Function` ni `subprocess` con `shell=True` sobre datos externos; los comandos van como lista de argumentos.
-- **Revisión.** Antes de entregar se busca en el código: `execute(f"`, `.format(` cerca de `SELECT`, `dangerouslySetInnerHTML`, `innerHTML`, `eval(`, `shell=True`. Cada coincidencia se corrige o se justifica en la revisión.
+- **Exportaciones a CSV o Excel.** Una celda que empieza por `=`, `+`, `-`, `@`, tabulador o retorno de carro se ejecuta como fórmula al abrir el archivo. Toda exportación con datos que escriben los usuarios DEBE anteponer `'` a esos valores, con **una sola** función compartida (`utils/csv.ts` o su equivalente en Python), nunca copiada en cada pantalla.
+- **Revisión.** Antes de entregar se busca en el código: `execute(f"`, `.format(` cerca de `SELECT`, `dangerouslySetInnerHTML`, `innerHTML`, `eval(`, `shell=True`, y las funciones que arman CSV. Cada coincidencia se corrige o se justifica en la revisión.
 
 *Por qué:* es la vulnerabilidad clásica de OWASP (A03, *Injection*): con un solo campo mal armado, un usuario lee o borra tablas completas, roba la sesión de otro (XSS) o ejecuta comandos en el servidor. Parametrizar no cuesta nada; corregirlo después de una fuga sí.
 
@@ -243,6 +264,49 @@ Complementa BP-04: el límite de tasa frena los intentos en masa, pero no evita 
 *Riesgo asumido:* lo que no tiene prueba no avisa cuando se rompe; el error lo descubre un usuario. Es más grave en autenticación y anti-enumeración (BP-24), permisos (BP-19) y transacciones (BP-12): son los primeros candidatos cuando se pidan pruebas. Decisión y riesgos en el [ADR 0003](../memory/adrs/0003_pruebas_a_pedido_del_responsable.md).
 
 > **Origen:** orden del responsable del 2026-12-11.
+
+**BP-28. Autorización por objeto y sin asignación masiva.** Estar autenticado (BP-05) y tener el permiso del módulo (BP-19) no basta: cada registro que se lee, edita o borra DEBE pertenecer al usuario o estar dentro de lo que su permiso alcanza.
+- **El filtro va en la consulta.** La consulta misma DEBE filtrar por dueño, sede o alcance (`get_queryset()` en DRF; la función de servicio en FastAPI), no un `if` después de traer el registro. Lo ajeno responde `404` (BP-24).
+- **Campos explícitos.** Los serializadores y esquemas de entrada DEBEN listar sus campos; NO DEBE usarse `fields = "__all__"` ni `exclude` en datos que escribe el usuario. Dueño, rol, estado, montos aprobados y fechas de auditoría van como solo lectura y los asigna el servidor.
+- **IDs de la URL.** Un id recibido en la URL o en el cuerpo se trata como no confiable: se busca dentro del alcance del usuario, nunca con `Modelo.objects.get(pk=id)` a secas.
+*Por qué:* el acceso indebido a registros ajenos (OWASP A01, *Broken Access Control*) es el riesgo más frecuente de las aplicaciones web: basta cambiar un número en la URL. La asignación masiva permite que alguien se dé un rol o apruebe su propio registro enviando un campo que el formulario no muestra.
+
+**BP-29. Llamadas a sistemas externos seguras y acotadas.** Toda llamada saliente (SAP, DataHub, APIs de terceros, correo, almacenamiento) DEBE:
+- **Verificar el certificado.** NO DEBE usarse `verify=False` (ni `rejectUnauthorized: false`). Si el sistema usa un certificado propio, se instala su CA y se pasa con `verify="/ruta/ca.pem"` desde la configuración.
+- **Tener tiempo máximo.** Toda petición HTTP lleva `timeout` explícito (conexión y lectura); una llamada sin tiempo máximo puede dejar colgado un proceso indefinidamente.
+- **Ir solo a destinos conocidos.** La URL base sale de la configuración; NO DEBE construirse con un dato que envía el usuario (*SSRF*: que el servidor haga peticiones a donde el atacante indique, incluida la red interna). Si un caso exige una URL variable, se valida contra una lista cerrada de dominios.
+- **Reintentar con espera creciente y tope.** Los reintentos van con espera exponencial y un máximo; con un sistema lento, reintentar sin freno lo vuelve más lento (ver `memory/learnings/bug_lessons.md`).
+*Por qué:* desactivar la verificación «para que funcione» permite que cualquiera en la red lea o altere lo que se envía, credenciales incluidas.
+
+**BP-30. Registro de eventos y datos personales protegidos.**
+- **Nada sensible en los logs.** Los logs NO DEBEN contener contraseñas, tokens, cookies, cabeceras `Authorization` ni el cuerpo completo de peticiones de login o de restablecimiento. Documentos, correos y teléfonos se enmascaran (`103••••282`, `jo•••@dominio`).
+- **Eventos de seguridad siempre registrados.** Inicio y fallo de sesión, bloqueo, cambio de contraseña, cambio de roles o permisos, exportaciones de datos y borrados en lote DEBEN quedar en la bitácora ([`model/auditoria/`](../model/auditoria/spec_model_bitacora.md)) con quién, cuándo, desde dónde y el identificador de correlación (5.1).
+- **Datos personales (Ley 1581 de 2012).** Se recoge solo lo necesario para la finalidad declarada; la app DEBE contar con la autorización del titular cuando la ley la exige, definir cuánto tiempo conserva cada dato y enmascarar los datos personales en pantallas y exportaciones que no los necesitan completos. Los datos sensibles (biometría, salud) requieren autorización expresa.
+*Por qué:* un log con contraseñas o tokens se vuelve una copia de las credenciales que lee cualquiera con acceso al servidor; sin bitácora de eventos de seguridad no se puede investigar un incidente (OWASP A09). La ley de protección de datos aplica a toda app que trate datos de personas.
+
+**BP-31. La integridad la garantiza la base de datos; escrituras repetibles.**
+- **Restricciones en la base.** Lo que no puede repetirse o no puede quedar sin pareja DEBE expresarse como restricción (`UniqueConstraint`, `CheckConstraint`, claves foráneas con `on_delete` explícito), no solo con validación en el código.
+- **Nada de «consultar y luego crear».** `if not Modelo.objects.filter(...).exists(): Modelo.objects.create(...)` permite duplicados con dos peticiones simultáneas. Se usa la restricción y se maneja el `IntegrityError`, o `get_or_create`/`update_or_create` sobre campos con restricción única, o `select_for_update` dentro de `transaction.atomic()`.
+- **Escrituras repetibles.** Las operaciones que el usuario o una cola pueden reenviar (doble clic, reintento por red, tareas de Celery) DEBERÍAN diseñarse para que repetirlas deje el mismo resultado (*idempotencia*), con una clave única de operación cuando haga falta. La protección del frontend contra el doble clic (6.12) ayuda, pero no reemplaza esta.
+*Por qué:* la validación en el código tiene una ventana entre la consulta y la escritura; la restricción de la base no.
+
+**BP-32. Ningún error se traga; tipos estrictos.**
+- **Errores visibles.** NO DEBEN existir `except Exception: pass`, `except: ...` sin volver a lanzar ni registrar, ni `catch {}` vacío (salvo el acceso a `localStorage`, 6.8). Todo error se registra con su identificador de correlación o se muestra al usuario de forma útil (6.10).
+- **Promesas con dueño.** Toda promesa se espera (`await`) o tiene su `.catch`; NO DEBE dejarse una promesa suelta (`void fn()` sin manejo). En React, un error de carga se convierte en un estado de error con «Reintentar» (6.12).
+- **Tipos estrictos.** TypeScript en modo `strict`, sin `any` y sin conversiones `as unknown as` salvo un comentario que lo justifique. Las funciones de servicio de Python llevan anotaciones de tipo.
+- **Verificación automática.** Ruff con las familias `E`, `F`, `I`, `B`, `S`, `BLE`, `C90`, `PLR` y `UP`; ESLint con `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-floating-promises` y `react-hooks/exhaustive-deps` como errores. Configuración de referencia en el [protocolo 06](./06_protocolo_devops_cicd_y_calidad.md).
+*Por qué:* un error tragado se convierte en datos incompletos sin aviso; un nombre no definido (Ruff `F821`) o una promesa sin manejo llegan a producción como un `500` o una pantalla congelada que una herramienta habría detectado al guardar.
+
+**BP-33. Diseño del código: reglas en un solo lugar, sin duplicados ni restos.**
+- **Capas.** Las vistas y endpoints DEBERÍAN ser delgados: reciben, validan y responden. Las reglas de negocio viven en funciones de servicio del backend (`servicios/`), una sola vez. El frontend NO DEBERÍA reimplementarlas: usa las banderas que entrega el contrato (`editable`, `borrable`, `puede_aprobar`) para mostrar u ocultar acciones.
+- **A la tercera copia, se extrae.** Cuando la misma lógica aparece en tres lugares (extracción del mensaje de error, clic fuera, exportación, carga con sondeo), se mueve a `utils/`, a un hook o a un componente compartido. Un solo paginador, un solo hook de sondeo, un solo cliente HTTP por proyecto.
+- **Sin números mágicos.** Tamaños de lote, tiempos de vida, intervalos de sondeo y reintentos van en una constante con nombre o en la configuración, no escritos en medio del código.
+- **Sin código de demostración en producción.** Los tutoriales y datos de ejemplo se resuelven con un servicio simulado inyectado o un contexto de tutorial; NO DEBERÍA haber `if (id === -1)` ni datos de ejemplo dentro de los componentes reales.
+- **Sin restos.** El código muerto se borra (git lo conserva). Un archivo heredado (`*_old*`) lleva en su cabecera la fecha prevista de retiro. `!important` en CSS solo con un comentario que diga por qué.
+- **Complejidad acotada.** Complejidad ciclomática máxima de 10 por función (Ruff `C90`), además del límite de líneas de BP-23.
+*Por qué:* una regla repetida en el frontend y el backend termina diciendo cosas distintas; una utilidad copiada en catorce archivos se corrige en trece. El costo de extraer a tiempo es mínimo frente al de unificar después.
+
+> **Origen de BP-28 a BP-33 y de las precisiones del 2026-12-14 a BP-01, BP-04 a BP-06, BP-08, BP-11, BP-19, BP-24 y BP-25:** revisión de seguridad y QA de un proyecto interno contra este SDD y revisión del propio SDD frente a OWASP Top 10 y ASVS.
 
 ---
 
@@ -310,6 +374,18 @@ Estas reglas dan consistencia entre aplicaciones. Son **DEBERÍA**: se pueden de
 **6.11. Marca Joli solo por tokens.** Los colores corporativos (morado, amarillo, naranja y azul Joli) y la tipografía de títulos (Arvo) DEBEN usarse únicamente por los tokens de [`variables.css`](../components/variables.css): `--brand-primary`, `--brand-solid`, `--brand-accent`, `--accent-orange`, `--accent-blue`, `--font-family-heading` y la paleta `--joli-*`. Un componente NO DEBE escribir el valor de un color de marca (`#463577`, `#e9c20c`…) ni cargar fuentes desde un CDN; Arvo se instala con el paquete `@fontsource/arvo` en su versión exacta. El texto sobre un relleno de marca usa su token pareja (`--text-on-brand`, `--text-on-solid`, `--text-on-accent`), que ya cumple 4,5:1 en ambos temas. Única excepción: lo que no entiende CSS (plantillas de correo, SVG de marcas ajenas), que copia el valor del token y lo anota. Ver el [ADR 0004](../memory/adrs/0004_paleta_corporativa_joli.md).
 *Por qué:* la marca vive en un solo archivo; si un componente copia el valor, queda fuera del cambio de tema (en modo Noche el morado no se lee y se usa lavanda) y de cualquier ajuste futuro de la paleta.
 
+**6.12. Concurrencia y estado de las peticiones.** Una pantalla que carga datos DEBERÍA cumplir:
+- **La respuesta vieja no pisa a la nueva.** Cada carga cancela la anterior (`AbortController`, pasando el `signal` al servicio) o descarta su resultado con una bandera de vigencia. Al cambiar de registro (otro id, mes, filtro o página) el estado del anterior se limpia antes de cargar, para no mostrar ni operar sobre datos que no corresponden.
+- **Un solo hook de consulta y uno de sondeo** por proyecto. El sondeo no lanza una petición si la anterior no terminó, se pausa con la pestaña oculta, es silencioso ante errores (el aviso sale solo en la primera carga o tras varios fallos seguidos) y compara antes de actualizar el estado, para no repintar sin cambios.
+- **Sin efectos dentro de `setState(prev => …)`.** Esa función debe ser pura: React la ejecuta dos veces en `StrictMode`. Las peticiones y avisos se disparan fuera.
+- **Protección contra doble envío en el componente.** Los botones de confirmar y enviar (`ConfirmModal`, pie del drawer) se deshabilitan mientras la acción está en curso desde el propio componente, no confiando en que cada uso pase `isLoading`.
+- **Bloqueo de scroll con contador.** Los drawers y modales apilados bloquean el scroll del `body` con un contador global: se bloquea al pasar de 0 a 1 y se restaura al volver a 0. Guardar y restaurar el `overflow` en cada panel deja la página sin scroll al cerrar dos a la vez.
+- **Error de carga distinto de «sin resultados».** Si la carga falla se muestra un estado de error con «Reintentar»; el estado vacío (6.10) es solo para cuando la consulta respondió bien sin datos.
+- **Listados que crecen se paginan en el servidor.** Una lista sin tope (informes, bitácoras, usuarios) NO DEBERÍA descargarse completa y paginarse en el navegador, menos aún en cada ciclo de sondeo.
+- **Una sola vía para abrir archivos.** `window.open(url, '_blank', 'noopener')` siempre devuelve `null`: no se usa ese valor para decidir un respaldo, o el archivo se abre dos veces.
+
+*Por qué:* son errores que no se ven al probar con calma y aparecen con uso real (clics rápidos, red lenta, varias pestañas): datos de otro registro en pantalla, eliminaciones duplicadas y páginas congeladas.
+
 ---
 
 ## 7. Contenedores e infraestructura
@@ -322,6 +398,11 @@ Plantillas: [`stack/`](../stack/README.md).
 4. `db`, `redis` y `backend` DEBERÍAN tener `healthcheck`. El backend expone `GET /health/live` y `GET /health/ready`.
 5. Los datos DEBEN vivir en volúmenes con nombre (`postgres_data`, `redis_data`, `media_volume`).
 6. En producción, PostgreSQL y Redis NO DEBEN publicar puertos hacia fuera de la red de contenedores.
+7. En desarrollo, todo puerto publicado DEBE ir atado a `127.0.0.1` (`"127.0.0.1:8000:8000"`), incluidos el backend y el servidor de Vite. Con `DEBUG=true`, un puerto abierto a la red expone las trazas de error a cualquiera de la oficina.
+8. Producción usa su **propio** archivo de orquestación (`docker-compose.prod.yml`) y un proxy con TLS; NO DEBE desplegarse con el de desarrollo (recarga en caliente, código montado, `SEED_ON_START=true`, contraseña del administrador inicial en `.env`).
+9. Redis DEBERÍA exigir contraseña o ACL (`requirepass`, `REDIS_URL` con credenciales). La aplicación DEBERÍA conectarse a PostgreSQL con un usuario sin privilegios de dueño (lectura y escritura de datos); las migraciones usan otro usuario con permisos sobre el esquema.
+10. Los servicios DEBERÍAN correr con `security_opt: ["no-new-privileges:true"]`, `cap_drop: [ALL]` (agregando solo la capacidad que falte) y límites de memoria y CPU.
+11. El build de producción del frontend DEBE usar `npm ci` con `package-lock.json` versionado; sin archivo de bloqueo, el build instala versiones distintas a las probadas. Las imágenes construidas DEBERÍAN escanearse (Trivy o equivalente) en CI, bloqueando hallazgos críticos.
 
 ---
 
@@ -329,17 +410,27 @@ Plantillas: [`stack/`](../stack/README.md).
 
 - [ ] `.env` está en `.gitignore` y existe `.env.example` sin secretos (BP-01).
 - [ ] `ALLOWED_HOSTS` y CORS son listas explícitas (BP-02, BP-03).
-- [ ] El login y la recuperación tienen límite de tasa (BP-04).
-- [ ] Todo endpoint nuevo es privado salvo declaración explícita y figura en el registro y en `endpoints.ts` (BP-05, BP-09).
-- [ ] Las cabeceras de seguridad están activas y las cookies de sesión/refresh son `HttpOnly` (BP-06).
+- [ ] Ninguna variable `VITE_` lleva secretos (BP-01).
+- [ ] El login, la recuperación y **cada** API (Django y FastAPI) tienen límite de tasa, con la IP real tomada solo del proxy de confianza (BP-04).
+- [ ] Todo endpoint nuevo es privado salvo declaración explícita y figura en el registro y en `endpoints.ts`; Swagger y OpenAPI apagados en producción (BP-05, BP-09).
+- [ ] Las cabeceras de seguridad, incluida la CSP, están activas en el backend **y** en el servidor del frontend, y las cookies de sesión/refresh son `HttpOnly` (BP-06).
+- [ ] Los archivos subidos se validan en el backend por contenido y tamaño (BP-08).
+- [ ] Cada consulta de un registro filtra por el alcance del usuario y los serializadores listan sus campos, sin `__all__` (BP-28).
+- [ ] Las llamadas externas verifican el certificado, tienen `timeout` y van a URLs de la configuración (BP-29).
+- [ ] Los logs no tienen contraseñas, tokens ni datos personales completos, y los eventos de seguridad quedan en la bitácora (BP-30).
 - [ ] No hay rutas absolutas ni URLs fijas (BP-07).
 - [ ] No hay consultas dentro de ciclos; los listados tienen un máximo de consultas probado (BP-11).
 - [ ] Las escrituras dependientes van en `transaction.atomic()` (BP-12).
+- [ ] Lo que no puede repetirse tiene restricción en la base de datos; no hay «consultar y luego crear» (BP-31).
+- [ ] No hay errores tragados ni promesas sin manejo; Ruff y ESLint pasan con las reglas de BP-32, sin `any` (BP-32).
+- [ ] Las reglas de negocio están solo en el backend; no hay lógica copiada tres veces, números mágicos ni datos de demostración en componentes reales (BP-33).
 - [ ] Ningún token está en `localStorage`, `sessionStorage` ni en la URL (BP-18).
-- [ ] Los permisos se validan por clave, no por nombre de rol (BP-19).
+- [ ] Los permisos se validan por clave, no por nombre de rol; los roles con privilegios usan doble factor o SSO (BP-19).
 - [ ] Un 401 termina en el modal de sesión vencida, sin bucles (BP-20).
 - [ ] El login, la recuperación y los recursos ajenos no revelan qué cuentas o registros existen: mismo mensaje, mismo código y mismo tiempo, con pruebas que lo comparan (BP-24).
-- [ ] Ninguna consulta SQL se arma con texto, ni hay `dangerouslySetInnerHTML`, `innerHTML`, `eval` o `shell=True` con datos externos (BP-25).
+- [ ] Ninguna consulta SQL se arma con texto, ni hay `dangerouslySetInnerHTML`, `innerHTML`, `eval` o `shell=True` con datos externos; las exportaciones a CSV neutralizan fórmulas (BP-25).
+- [ ] Las cargas cancelan la anterior, los botones de confirmar se protegen del doble clic y un error de carga se ve distinto de «sin resultados» (6.12).
+- [ ] En desarrollo los puertos están atados a `127.0.0.1`; producción tiene su propio compose, Redis con contraseña y la app sin usuario dueño en PostgreSQL (sección 7).
 - [ ] Las pruebas que existen pasan: `pytest`, `npm test`, `npm run typecheck`, y `pruebas/validate_endpoints.py` con la app levantada. La cobertura se informa, no se exige (BP-27).
 - [ ] No se escribieron pruebas nuevas que el responsable no pidió; si las pidió, están donde dice BP-17 (BP-27).
 - [ ] `pip-audit` y `npm audit --audit-level=high` sin hallazgos altos ni críticos.

@@ -16,7 +16,10 @@ Idioma: respuestas, comentarios y documentación en español.
 4. Los tokens de sesión NO DEBEN guardarse en `localStorage`/`sessionStorage`: el access token vive en memoria y el refresh en cookie HttpOnly (BP-18).
 5. Las respuestas NO DEBEN revelar qué cuentas o registros existen (BP-24): login con usuario inexistente o contraseña incorrecta, mismo mensaje, código y tiempo (hash ficticio); recuperación siempre con el mismo mensaje; recurso ajeno = `404`; usuarios desactivados no se muestran. **Por qué:** una lista de cuentas válidas facilita la fuerza bruta y la suplantación. Aunque se pida mostrar el error exacto, advierta el riesgo antes de hacerlo.
 6. Ningún dato externo DEBE terminar ejecutado (BP-25): SQL siempre con parámetros (`%s` y los valores aparte), nunca con f-strings, `.format()` ni concatenación; nombres de columna desde una lista cerrada; nada de `dangerouslySetInnerHTML`/`innerHTML` sin DOMPurify, ni `eval` o `shell=True`. **Por qué:** un solo campo mal armado basta para leer o borrar tablas completas.
-7. Antes de instalar o actualizar una dependencia, revise que sea la librería correcta (nombre exacto, mantenida) y corra `pip-audit` o `npm audit` después. **Por qué:** un paquete con nombre parecido o abandonado es una puerta de entrada directa al proyecto.
+7. Cada registro que se lee, edita o borra DEBE buscarse dentro del alcance del usuario, en la consulta misma (BP-28); los serializadores y esquemas listan sus campos, nunca `fields = "__all__"`, y dueño, rol y estado son de solo lectura.
+8. Las llamadas a sistemas externos DEBEN verificar el certificado (nunca `verify=False`), llevar `timeout` y usar URLs de la configuración, no del usuario (BP-29).
+9. Los logs NO DEBEN contener contraseñas, tokens ni datos personales completos (BP-30). Ninguna variable `VITE_` lleva secretos (BP-01). Toda API, también FastAPI, tiene límite de tasa (BP-04), y Swagger/OpenAPI se apaga en producción (BP-05).
+10. Antes de instalar o actualizar una dependencia, revise que sea la librería correcta (nombre exacto, mantenida) y corra `pip-audit` o `npm audit` después. **Por qué:** un paquete con nombre parecido o abandonado es una puerta de entrada directa al proyecto.
 
 ## 2. Antes de programar
 
@@ -34,6 +37,9 @@ Idioma: respuestas, comentarios y documentación en español.
 3. Las inserciones masivas DEBERÍAN usar `bulk_create`/`bulk_update` (BP-13). Tenga en cuenta que no ejecutan `save()` ni señales.
 4. Todo endpoint nuevo DEBE registrarse en `backend/config/endpoints_registry.json` y en `frontend/src/services/endpoints.ts`.
 5. Las vistas son privadas por defecto (BP-05); una vista pública lo declara explícitamente.
+6. Lo que no puede repetirse se protege con una restricción en la base de datos, no con «consultar y luego crear» (BP-31).
+7. Las reglas de negocio viven en funciones de servicio, una sola vez; las vistas son delgadas y entregan al frontend banderas como `editable` o `borrable` (BP-33).
+8. NO DEBE tragar errores (`except Exception: pass`, `catch {}` vacío); todo error se registra o se muestra (BP-32). Sin números mágicos: lotes, tiempos y reintentos van en constantes o configuración (BP-33).
 
 ## 4. Frontend
 
@@ -42,6 +48,8 @@ Idioma: respuestas, comentarios y documentación en español.
 3. La creación y edición en CRUD DEBERÍA hacerse en el panel lateral derecho (drawer); los modales quedan para confirmaciones, firmas, escáneres y sesión vencida.
 4. Las acciones de fila (2 o más botones) DEBERÍAN agruparse con `btn-group btn-group-sm` y llevar `aria-label`.
 5. Las acciones destructivas DEBEN pedir confirmación; si el negocio exige trazabilidad, también un motivo.
+6. Cada carga cancela la anterior (`AbortController` o bandera de vigencia) y limpia el estado al cambiar de registro; los botones de confirmar se protegen del doble clic en el propio componente; un error de carga muestra «Reintentar», no «sin resultados» (normativa 6.12).
+7. Sin `any`, sin promesas sueltas y sin `as unknown as` injustificado (BP-32). A la tercera copia de una lógica, se extrae a `utils/` o a un hook (BP-33); no hay datos de demostración dentro de componentes reales.
 
 ## 5. Pruebas: solo cuando el responsable las pide (BP-27, desde 2026-12-11)
 
