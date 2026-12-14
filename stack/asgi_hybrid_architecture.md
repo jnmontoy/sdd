@@ -57,9 +57,18 @@ from pydantic import BaseModel
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import AccessToken
 
+from config.fastapi_limites import limitar_por_ip, limitar_por_usuario
 from config.healthcheck import router as health_router
 
-app = FastAPI(title="API de lectura", docs_url="/docs")
+DEBUG = os.getenv("DEBUG", "false").strip().lower() in ("1", "true", "yes", "si", "sí")
+# BP-05: documentación de la API solo en desarrollo. BP-04: límite de tasa en toda la capa.
+app = FastAPI(
+    title="API de lectura",
+    docs_url="/docs" if DEBUG else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if DEBUG else None,
+    dependencies=[Depends(limitar_por_ip)],  # config/fastapi_limites.py
+)
 
 # Mismos orígenes que Django. Con allow_credentials=True NO se puede usar "*":
 # el navegador lo rechaza y además abriría la API a cualquier sitio.
@@ -90,6 +99,9 @@ async def usuario_actual(cred: HTTPAuthorizationCredentials | None = Depends(bea
     usuario = await _usuario_activo(token["user_id"])
     if usuario is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Usuario inactivo")
+    await limitar_por_usuario(usuario.pk)  # BP-04: mismo límite por usuario que DRF
+    # BP-11: si las vistas necesitan permisos o «es administrador», cárguelos aquí en la misma
+    # consulta (prefetch de roles) y no los vuelva a consultar en cada endpoint.
     return usuario
 
 

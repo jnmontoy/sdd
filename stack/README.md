@@ -29,8 +29,11 @@ Versiones exactas y al día según BP-26; las excepciones de compatibilidad y el
 | [`seed_data.py`](./seed_data.py) | `backend/seed_data.py` | Administrador inicial, sin contraseña por defecto en el código. |
 | [`entrypoint.sh`](./entrypoint.sh) | `backend/entrypoint.sh` | Espera la BD, migra, crea la semilla (solo con `SEED_ON_START=true`) y recolecta estáticos. |
 | [`Dockerfile.backend`](./Dockerfile.backend) | `backend/Dockerfile` | Imagen en dos etapas, ejecutada con un usuario sin privilegios y con `HEALTHCHECK`. |
-| [`Dockerfile.frontend`](./Dockerfile.frontend) | `frontend/Dockerfile` | Etapa `dev` (Vite) y etapa final con Nginx sin privilegios. |
-| [`docker-compose.yml`](./docker-compose.yml) | `docker-compose.yml` | Ambiente de **desarrollo** con healthchecks en `db`, `redis` y `backend`. |
+| [`Dockerfile.frontend`](./Dockerfile.frontend) | `frontend/Dockerfile` | Etapa `dev` (Vite), build con `npm ci` (exige `package-lock.json`) y etapa final con Nginx sin privilegios. |
+| [`nginx/default.conf.template`](./nginx/default.conf.template) | `frontend/nginx/default.conf.template` | Nginx de producción: CSP y cabeceras de seguridad (BP-06), proxy al backend en el mismo origen y fallback de la SPA. |
+| [`fastapi_limites.py`](./fastapi_limites.py) | `backend/config/fastapi_limites.py` | Límite de tasa de FastAPI en Redis (BP-04): por IP global y por usuario desde la autenticación. |
+| [`docker-compose.yml`](./docker-compose.yml) | `docker-compose.yml` | Ambiente de **desarrollo** con healthchecks; todos los puertos atados a `127.0.0.1` y Redis con contraseña. |
+| [`docker-compose.prod.yml`](./docker-compose.prod.yml) | `docker-compose.prod.yml` | **Producción** (normativa §7): sin puertos internos publicados, `no-new-privileges`, `cap_drop`, límites de memoria e IP real por `FORWARDED_ALLOW_IPS`. Variables en `.env.prod` (plantilla `.env.prod.example`). |
 | [`requirements.txt`](./requirements.txt) / [`requirements-dev.txt`](./requirements-dev.txt) | `backend/` | Dependencias de producción, y de pruebas y análisis. |
 | [`package.json`](./package.json) | `frontend/package.json` | React, Vite, Vitest, ESLint (con reglas de hooks y accesibilidad). |
 | [`../.github/dependabot.yml`](../.github/dependabot.yml) | — | Propone cada semana las versiones nuevas de pip, npm y Docker de esta carpeta (BP-26, [ADR 0002](../memory/adrs/0002_politica_de_versiones_y_actualizacion.md)). |
@@ -84,10 +87,11 @@ El validador tiene pruebas propias en [`../pruebas/test_validate_endpoints.py`](
 
 ## 5. Diferencias entre desarrollo y producción
 
-`docker-compose.yml` es para desarrollo. En producción:
+`docker-compose.yml` es para desarrollo; producción usa [`docker-compose.prod.yml`](./docker-compose.prod.yml), que ya aplica:
 
 - sin `--reload` y sin montar `./backend` como volumen;
-- frontend con la etapa final de `Dockerfile.frontend` (Nginx);
-- `db` y `redis` sin puertos publicados;
-- `DEBUG=false`, `SEED_ON_START=false` y secretos inyectados por el orquestador, no por un `.env` versionado;
+- frontend con la etapa final de `Dockerfile.frontend` (Nginx con CSP y cabeceras de seguridad);
+- `db`, `redis` y `backend` sin puertos publicados: solo se llega por el Nginx;
+- `DEBUG=false`, `SEED_ON_START=false` y secretos en `.env.prod` o en el gestor de secretos, nunca versionados;
+- TLS en el proxy corporativo o balanceador de delante: su IP va en `FORWARDED_ALLOW_IPS` para que el límite de tasa vea la IP real;
 - HSTS con `includeSubDomains`/`preload` solo cuando todo el dominio sirva HTTPS.

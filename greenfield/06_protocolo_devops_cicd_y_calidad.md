@@ -100,7 +100,7 @@ max-complexity = 10
 
 Configuración de ESLint de referencia (`eslint.config.js`, formato plano de ESLint 9): `typescript-eslint` con `recommendedTypeChecked`, `eslint-plugin-react-hooks` y `eslint-plugin-jsx-a11y`, y como errores `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-floating-promises` y `react-hooks/exhaustive-deps`. ESLint 9 no funciona sin ese archivo: `npm run lint` falla si el proyecto no lo tiene.
 
-> **Estado de implementación:** `init_project.py` todavía no genera `pyproject.toml`, `eslint.config.js`, `.pre-commit-config.yaml` ni el flujo de CI; cada proyecto los crea con esta referencia hasta que el generador los incluya ([calificación del SDD](./01_calificacion_final_ecosistema_sdd.md)).
+> **Estado de implementación:** `init_project.py` genera `pyproject.toml`, `eslint.config.js` y `.pre-commit-config.yaml` con esta configuración. El flujo de CI (GitHub Actions u otro) y el escaneo de imágenes todavía los crea cada proyecto ([calificación del SDD](./01_calificacion_final_ecosistema_sdd.md)).
 
 ---
 
