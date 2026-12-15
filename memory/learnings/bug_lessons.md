@@ -320,7 +320,7 @@
 - Síntoma: mientras se actualizaba el catálogo (70 s), pantallas sin relación (`mis-permisos`, Actualizaciones) tardaron lo mismo y terminaron en el mismo segundo que la actualización.
 - Causa raíz: `sync_to_async` usa por defecto `thread_sensitive=True`, **un solo hilo** compartido por todo lo que toca la base. La lectura de SAP (DataHub) iba dentro de esa función, así que ninguna otra petición podía leer la base mientras SAP respondía.
 - Solución: la lectura externa va en su propio hilo (`sync_to_async(leer, thread_sensitive=False)`) y solo el guardado usa el hilo de la base. Se mide por separado cuánto tarda cada parte en el log.
-- Regla preventiva: toda llamada a un sistema externo (DataHub, Vibra, festivos, mapas, correo) DEBE ir con `thread_sensitive=False` y fuera de la función que guarda en la base; nunca leer un sistema externo dentro de una transacción.
+- Regla preventiva: toda llamada a un sistema externo (bodega de datos, sistema de nómina, festivos, mapas, correo) DEBE ir con `thread_sensitive=False` y fuera de la función que guarda en la base; nunca leer un sistema externo dentro de una transacción.
 
 ## Una vista que graba al abrirse frena a todos (2026-11-18)
 - Síntoma: abrir una pantalla lanzaba un POST que recalculaba y grababa en una transacción de 4-6 s; con tres aperturas seguidas, las demás consultas pasaron de 0,1 s a 6 s (SQLite solo permite una escritura a la vez).
