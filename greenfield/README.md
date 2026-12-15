@@ -37,6 +37,7 @@ Lenguaje normativo: **DEBE / NO DEBE** (obligatorio, para seguridad e integridad
 | 13 | [Fuentes y procedencia de los patrones](./13_catalogo_innovaciones_y_mejores_practicas_proyectos.md) | Referencia. |
 | 14 | [Cambios atómicos y especificaciones vivas](./14_protocolo_cambios_atomicos_y_especificaciones_vivas.md) | Plantilla en [`../changes_template/`](../changes_template/README.md). |
 | 15 | [Memoria persistente del proyecto](./15_protocolo_memoria_persistente_y_aprendizaje_agentes.md) | Plantilla en [`../memory/`](../memory/README.md). |
+| 16 | [Auditoría de calidad antes de salir](./16_protocolo_auditoria_de_calidad_antes_de_salir.md) | Plantilla en [`../qa_template/`](../qa_template/README.md). |
 
 Otros: [`config_referencia.env.example`](./config_referencia.env.example) (variables de entorno de referencia) y [`pages/`](./pages/README.md) (especificaciones de páginas).
 

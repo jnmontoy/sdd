@@ -216,6 +216,7 @@ Las pruebas que dependen de la fecha DEBEN fijar el reloj (`time-machine`) en ve
 | Dependencias | Sin vulnerabilidades altas ni críticas | `pip-audit -r backend/requirements.txt` · `npm audit --audit-level=high` | Se bloquea el despliegue |
 | Humo HTTP | 100 % aprobado | `python pruebas/validate_endpoints.py --base-url <ambiente>` | Se bloquea el despliegue |
 | E2E de humo | 100 % aprobado en ambiente de pruebas | `python -m pytest pruebas/e2e -m e2e` | Se bloquea el paso a producción |
+| Auditoría antes de salir (niveles B y C) | Sin hallazgos críticos abiertos | Informe y reprueba del [protocolo 16](./16_protocolo_auditoria_de_calidad_antes_de_salir.md) | Se bloquea el paso a producción |
 
 La cobertura es un indicador, no la meta: un 80 % con aserciones débiles protege menos que un 60 % con buenas pruebas de los casos de la sección 3. La revisión de código verifica que esos casos estén cubiertos.
 

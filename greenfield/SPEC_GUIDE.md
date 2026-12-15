@@ -168,7 +168,7 @@ Cuando alguien pide crear o rediseñar una página ("hagamos un CRUD", "quiero u
 └── greenfield/
     ├── README.md             # Índice de esta carpeta
     ├── SPEC_GUIDE.md         # Esta guía
-    ├── 00_ … 15_*.md         # Normativa (00), evaluación de madurez (01), catálogos (02–05) y protocolos (06–15)
+    ├── 00_ … 16_*.md         # Normativa (00), evaluación de madurez (01), catálogos (02–05) y protocolos (06–16)
     ├── config_referencia.env.example
     └── pages/                # Especificaciones de páginas (login, layout, dashboard, usuarios, roles, …)
         └── README.md

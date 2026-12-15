@@ -19,7 +19,7 @@ Estándar de ingeniería de software de Joli Foods. Reúne normas, plantillas, c
 
 ```text
 .sdd/
-├── greenfield/          Normativa (00), protocolos de ingeniería (01–15), guía de especificación
+├── greenfield/          Normativa (00), protocolos de ingeniería (01–16), guía de especificación
 │   └── pages/           Especificaciones de páginas base: login, layout, usuarios, roles, perfil, auditoría…
 ├── components/          Catálogo de componentes de interfaz y tokens de diseño (variables.css)
 ├── model/               Modelos de datos de referencia (SQL de PostgreSQL y Django ORM)
@@ -27,6 +27,7 @@ Estándar de ingeniería de software de Joli Foods. Reúne normas, plantillas, c
 ├── mock/                Prototipos HTML sin servidor para validar pantallas con el negocio
 ├── changes_template/    Plantilla de cambio: proposal, design, tasks, evidence
 ├── memory/              Plantillas de ADR (decisiones) y aprendizajes
+├── qa_template/         Plantilla de auditoría de calidad antes de salir
 ├── assets/              Logos oficiales
 └── pruebas/             Pruebas automáticas del propio SDD
 ```
@@ -77,6 +78,7 @@ Luego:
 | 13 | [Fuentes y procedencia de patrones](greenfield/13_catalogo_innovaciones_y_mejores_practicas_proyectos.md) | De qué proyecto salió cada patrón |
 | 14 | [Cambios atómicos](greenfield/14_protocolo_cambios_atomicos_y_especificaciones_vivas.md) | proposal, design, tasks, evidence |
 | 15 | [Memoria del proyecto](greenfield/15_protocolo_memoria_persistente_y_aprendizaje_agentes.md) | ADR y aprendizajes |
+| 16 | [Auditoría de calidad antes de salir](greenfield/16_protocolo_auditoria_de_calidad_antes_de_salir.md) | Revisión independiente, hallazgos y reprueba |
 | — | [Guía de especificación](greenfield/SPEC_GUIDE.md) | Cómo escribir una especificación |
 | — | [Stack y herramientas](stack/README.md) | Plantillas, generador y validador |
 
