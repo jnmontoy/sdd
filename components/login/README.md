@@ -11,10 +11,13 @@ Cada componente está especificado con:
 
 ---
 
+> **Estructura canónica obligatoria:** todo login nuevo DEBE seguir **[`estructura_canonica.md`](./estructura_canonica.md)** (dos paneles `AuthSplitLayout`, revelado progresivo de la contraseña, validación `rhf`+`zod`, errores genéricos y accesibilidad). Es el modelo de referencia; los componentes de abajo son sus piezas.
+
 ## Catálogo de Componentes de Login
 
 | Archivo de Especificación | Componente | Responsabilidad |
 | :--- | :--- | :--- |
+| **[`estructura_canonica.md`](./estructura_canonica.md)** | **Estructura Canónica (obligatoria)** | Modelo de cómo se arman todos los login: esqueleto de dos paneles, anatomía, revelado progresivo, estados, seguridad y accesibilidad. |
 | **[`logo.md`](./logo.md)** | **Logo Corporativo** | Isotipo vectorial en SVG, halo luminoso y tipografía institucional en CSS puro. |
 | **[`card.md`](./card.md)** | **Cards & Contenedores** | Estructuras de contenedor con efecto Frosted Glass (`backdrop-filter`) y CSS puro. |
 | **[`input_field.md`](./input_field.md)** | **Inputs & Password Toggle** | Documento y contraseña con la etiqueta flotante de [`../form/floating_field.md`](../form/floating_field.md), ver/ocultar, aviso de Bloq Mayús y error en línea. |
